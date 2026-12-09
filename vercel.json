@@ -1,5 +1,0 @@
-{
-  "redirects": [
-    { "source": "/card", "destination": "/#work", "permanent": false }
-  ]
-}
