@@ -80,11 +80,11 @@ for (const [label, pg] of [['phone', phone], ['tablet', tab], ['desktop', desk]]
   await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(200);
   check(`${label}: fifteen platform bubbles`, (await pg.locator('.bubble').count()) === 15);
   const keep = [];
-  for (const sel of ['.hero .role', '.hero .intro', '.hero .actions .btn', '.hero .langs']) for (const el of await pg.locator(sel).all()) keep.push(await el.boundingBox());
+  for (const sel of ['.hero .role', '.hero .intro', '.hero .actions .btn']) for (const el of await pg.locator(sel).all()) keep.push(await el.boundingBox());
   const front = [];
   for (const el of await pg.locator('.bubble.front').all()) front.push(await el.boundingBox());
   const hits = front.filter((f) => keep.some((k) => overlaps(f, k)));
-  check(`${label}: front bubbles never cover the role, intro, buttons or languages`, hits.length === 0, JSON.stringify(hits));
+  check(`${label}: front bubbles never cover the role, intro or buttons`, hits.length === 0, JSON.stringify(hits));
 }
 check('platform names available to screen readers', (await desk.locator('.hero [aria-label="Platforms I use"] li').count()) === 15);
 const about = await desk.locator('#about').innerText();
@@ -128,7 +128,7 @@ const inside = async (pg) => pg.evaluate(() => {
   for (let t = 0; t < 8; t++) { await pg.waitForTimeout(250); }
   check('bubbles stay inside the invisible barrier', (await inside(pg)) === 0);
   const keep = [];
-  for (const sel of ['.hero .role', '.hero .intro', '.hero .actions .btn', '.hero .langs']) for (const el of await pg.locator(sel).all()) keep.push(await el.boundingBox());
+  for (const sel of ['.hero .role', '.hero .intro', '.hero .actions .btn']) for (const el of await pg.locator(sel).all()) keep.push(await el.boundingBox());
   const front = []; for (const el of await pg.locator('.bubble.front').all()) front.push(await el.boundingBox());
   const hits = front.filter((f) => keep.some((k) => overlaps(f, k)));
   check('after drifting and throwing, front bubbles still keep off the text', hits.length === 0, JSON.stringify(hits));
@@ -175,6 +175,59 @@ const inside = async (pg) => pg.evaluate(() => {
   await pg.goto(URL); await pg.waitForTimeout(300);
   await pg.mouse.move(700, 450); await pg.mouse.wheel(0, 500); await pg.waitForTimeout(400);
   check('reduced motion: native scrolling', (await pg.evaluate(() => scrollY)) >= 490);
+  await pg.close();
+}
+
+// --- language box, Spanish version, rolling counters ---
+check('no language box in the hero', (await desk.locator('.hero .langs').count()) === 0);
+{
+  const pg = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await pg.goto(URL);
+  const sw = pg.locator('a[hreflang="es"]').first();
+  check('English page links to the Spanish version', (await sw.getAttribute('href')) === '/es/');
+  await sw.click(); await pg.waitForLoadState();
+  check('Spanish page has lang="es"', (await pg.getAttribute('html', 'lang')) === 'es');
+  check('Spanish hero copy', (await pg.locator('.hero').innerText()).includes('Ver mi trabajo'));
+  check('Spanish videos copy', (await pg.locator('#videos').innerText()).includes('más de 10 millones de vistas'));
+  check('Spanish languages', (await pg.locator('#about').innerText()).includes('Neerlandés'));
+  check('Spanish page has fifteen bubbles', (await pg.locator('.bubble').count()) === 15);
+  check('Spanish page links back to English', (await pg.locator('a[hreflang="en"]').first().getAttribute('href')) === '/');
+  check('Spanish page declares alternates', (await pg.locator('link[rel="alternate"][hreflang="en"]').count()) === 1);
+  const body = await pg.locator('body').innerText();
+  const eng = ['See my work', 'Get in touch', 'About me', 'Want to talk?', 'What I did', 'Before this, I made videos'].filter((w) => body.includes(w));
+  check('no English UI left on the Spanish page', eng.length === 0, eng.join(', '));
+  const over = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  check('Spanish page: no horizontal scroll on phone', !over);
+  const tall = await pg.$$eval('.dock a', (as) => as.filter((a) => { const r = document.createRange(); r.selectNodeContents(a); const tops = new Set([...r.getClientRects()].map((x) => Math.round(x.top))); return tops.size > 1; }).map((a) => a.textContent));
+  const dock = await pg.locator('.dock').boundingBox();
+  check('Spanish phone menu: every item on one line and inside the screen', tall.length === 0 && dock.x >= 0 && dock.x + dock.width <= 390, tall.join(',') + JSON.stringify(dock));
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL); await pg.waitForTimeout(300);
+  const shown = () => pg.$$eval('#videos [data-counter]', (ns) => ns.map((n) => n.getAttribute('data-shown')));
+  const start = await shown();
+  check('counters start at 0 before you scroll to them', start.every((v) => v === '0'), start.join(','));
+  const top = await pg.evaluate(() => document.getElementById('videos').getBoundingClientRect().top + scrollY);
+  await pg.evaluate((y) => scrollTo(0, y - 700), top); await pg.waitForTimeout(400);
+  const partway = await shown();
+  check('counters roll up partway as the section scrolls in', +partway[0] > 0 && +partway[0] < 18000, partway.join(','));
+  await pg.evaluate((y) => scrollTo(0, y - 150), top); await pg.waitForTimeout(400);
+  const full = await shown();
+  check('counters land on 18,000 and 10M+', full[0] === '18000' && full[1] === '10', full.join(','));
+  const wheels = await pg.$$eval('#videos [data-counter]', (ns) => ns.map((n) => [...n.querySelectorAll('.strip')].map((s) => getComputedStyle(s).getPropertyValue('--pos').trim()).join('|')));
+  check('every wheel rests exactly on its digit', wheels[0] === '1.000|8.000|0.000|0.000|0.000' && wheels[1] === '1.000|0.000', wheels.join(' / '));
+  await pg.evaluate(() => scrollTo(0, 0)); await pg.waitForTimeout(400);
+  check('counters roll back down when you scroll up', (await shown()).every((v) => v === '0'));
+  check('screen readers get the real numbers', (await pg.locator('#videos .figures').innerText()).includes('18,000'));
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await pg.goto(URL); await pg.waitForTimeout(200);
+  const v = await pg.$$eval('#videos [data-counter]', (ns) => ns.map((n) => n.getAttribute('data-shown')));
+  check('reduced motion: counters show the final numbers', v[0] === '18000' && v[1] === '10', v.join(','));
   await pg.close();
 }
 

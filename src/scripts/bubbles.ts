@@ -33,9 +33,11 @@ export function startBubbles(stage: HTMLElement) {
   const measure = () => {
     const s = stage.getBoundingClientRect();
     W = s.width; H = s.height;
+    // pad by the most a squished bubble can bulge sideways, so the bulge never reaches the text
+    const bulge = 6 + Math.max(0, ...balls.map((b) => b.r)) * SQUISH_MAX;
     obstacles = [...stage.querySelectorAll<HTMLElement>('.role')].map((el) => {
       const r = el.getBoundingClientRect();
-      return new DOMRect(r.left - s.left - 6, r.top - s.top - 6, r.width + 12, r.height + 12);
+      return new DOMRect(r.left - s.left - bulge, r.top - s.top - bulge, r.width + bulge * 2, r.height + bulge * 2);
     });
     return s;
   };
@@ -54,6 +56,7 @@ export function startBubbles(stage: HTMLElement) {
     });
   });
   stage.classList.add('live');
+  measure(); // again, now that radii are known
   for (const b of balls) { clamp(b); if (b.front) for (const o of obstacles) pushOutOfRect(b, o); }
 
   function clamp(b: Ball) {

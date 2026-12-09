@@ -1,14 +1,20 @@
 ---
+import { ui, home, type Lang } from '../data/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'en' ? 'es' : 'en';
 const items = [
-  { href: '#work', label: 'Work' },
-  { href: '#videos', label: 'Videos' },
-  { href: '#about', label: 'About' },
-  { href: '#contact', label: 'Contact' },
+  { href: '#work', label: t.navWork },
+  { href: '#videos', label: t.navVideos },
+  { href: '#about', label: t.navAbout },
+  { href: '#contact', label: t.navContact },
 ];
 ---
-<nav class="dock" aria-label="Sections">
+<nav class="dock" aria-label={t.navSections}>
   <ul>
     {items.map((i) => <li><a href={i.href} data-section={i.href.slice(1)}>{i.label}</a></li>)}
+    <li class="lang"><a href={home(other)} hreflang={other} lang={other} aria-label={t.switchName}>{t.switchLabel}</a></li>
   </ul>
 </nav>
 
@@ -43,10 +49,13 @@ const items = [
   ul { list-style: none; margin: 0; padding: 0; display: flex; height: 100%; }
   a {
     display: flex; align-items: center; min-height: 44px; height: 100%; padding: 0 14px;
-    border-radius: 999px; color: var(--ink); font-weight: 600; font-size: .9375rem; text-decoration: none;
+    border-radius: 999px; color: var(--ink); font-weight: 600; font-size: .9375rem; text-decoration: none; white-space: nowrap;
   }
   a:hover { background: rgb(233 242 243 / 0.08); color: var(--ink); }
   a[aria-current] { background: var(--sea); color: var(--on-sea); }
+  .lang { display: flex; align-items: center; padding-left: 4px; margin-left: 2px; border-left: 1px solid rgb(233 242 243 / 0.14); }
+  .lang a { color: var(--sea); font-size: .875rem; letter-spacing: .02em; }
+  @media (max-width: 420px) { a { padding: 0 9px; font-size: .8125rem; } .lang a { padding: 0 9px; } }
   @media (min-width: 760px) {
     .dock { bottom: auto; top: 16px; }
     a { padding: 0 18px; }

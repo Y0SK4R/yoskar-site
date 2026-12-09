@@ -1,13 +1,31 @@
 import { describe, it, expect } from 'vitest';
 import { profile, projects, socials, contact, youtube, languages, platforms } from '../src/data/content';
 import { logos } from '../src/data/logos';
+import { ui } from '../src/data/i18n';
 
-const all = JSON.stringify({ profile, projects, socials, contact, youtube });
+const all = JSON.stringify({ profile, projects, socials, contact, youtube, ui });
 
 describe('content', () => {
   it('uses Yoskar as the identity', () => {
     expect(profile.name).toBe('Yoskar');
-    expect(profile.role).toBe('Website builder & marketer');
+    expect(profile.role.en).toBe('Website builder & marketer');
+    expect(profile.role.es).toBe('Diseño web y marketing');
+  });
+
+  it('has a Spanish version of every piece of copy', () => {
+    const keys = (o: object) => Object.keys(o).sort();
+    expect(keys(ui.es)).toEqual(keys(ui.en));
+    for (const p of projects) for (const f of ['summary', 'role', 'alt'] as const) {
+      expect(p[f].es, `${p.slug}.${f}`).toBeTruthy();
+      expect(p[f].es).not.toBe(p[f].en);
+    }
+    expect(profile.about.es).toHaveLength(profile.about.en.length);
+    expect(languages.map((l) => l.name.es)).toEqual(['Neerlandés', 'Inglés', 'Español']);
+  });
+
+  it('keeps the YouTube facts identical in Spanish', () => {
+    expect(ui.es.videosP).toContain('18,000 suscriptores');
+    expect(ui.es.videosP).toContain('más de 10 millones de vistas');
   });
 
   it('has exactly one featured project', () => {
@@ -44,6 +62,8 @@ describe('content', () => {
   it('uses yosrbx only for the YouTube channel', () => {
     const { youtube: _y, ...rest } = { profile, projects, socials, contact, youtube };
     expect(JSON.stringify(rest)).not.toContain('yosrbx');
+    // ui copy only names the channel through the {channel} slot
+    expect(JSON.stringify(ui)).not.toContain('yosrbx');
   });
 
   it('has working contact links', () => {
@@ -57,9 +77,9 @@ describe('content', () => {
   });
 
   it('lists the three languages, with the Dutch and Dominican flags', () => {
-    expect(languages.map((l) => l.name)).toEqual(['Dutch', 'English', 'Spanish']);
-    expect(languages.find((l) => l.name === 'Dutch')!.flag).toBe('nl');
-    expect(languages.find((l) => l.name === 'Spanish')!.flag).toBe('do');
+    expect(languages.map((l) => l.name.en)).toEqual(['Dutch', 'English', 'Spanish']);
+    expect(languages.find((l) => l.name.en === 'Dutch')!.flag).toBe('nl');
+    expect(languages.find((l) => l.name.en === 'Spanish')!.flag).toBe('do');
   });
 
   it('shows exactly the fifteen platforms, each with a logo', () => {

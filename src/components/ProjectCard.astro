@@ -1,24 +1,26 @@
 ---
 import Shot from './Shot.astro';
 import type { Project } from '../data/content';
-interface Props { project: Project; featured?: boolean }
-const { project: p, featured = false } = Astro.props;
+import { ui, fill, type Lang } from '../data/i18n';
+interface Props { project: Project; lang: Lang; featured?: boolean }
+const { project: p, lang, featured = false } = Astro.props;
+const t = ui[lang];
 ---
 <article class:list={['project', { featured }]} data-slug={p.slug}>
   <a class="frame" href={p.live} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
     <span class="bar"><span class="dots"></span><span class="url">{p.live.replace('https://', '')}</span></span>
-    <Shot desktop={p.shots.desktop} phone={p.shots.phone} alt={p.alt} eager={featured} />
+    <Shot desktop={p.shots.desktop} phone={p.shots.phone} alt={p.alt[lang]} eager={featured} />
   </a>
   <div class="text">
-    {p.label && <p class="tag">{p.label}</p>}
+    {p.label && <p class="tag">{p.label === 'Concept' ? t.concept : p.label}</p>}
     <h3>{p.title}</h3>
-    <p class="summary">{p.summary}</p>
+    <p class="summary">{p.summary[lang]}</p>
     <dl>
-      <div><dt>What I did</dt><dd>{p.role}</dd></div>
-      <div><dt>Built with</dt><dd>{p.tech.join(', ')}</dd></div>
+      <div><dt>{t.whatIDid}</dt><dd>{p.role[lang]}</dd></div>
+      <div><dt>{t.builtWith}</dt><dd>{p.tech.join(', ')}</dd></div>
     </dl>
     <a class:list={['btn', featured ? 'btn-solid' : 'btn-line', 'ext']} href={p.live} target="_blank" rel="noopener">
-      Visit {p.title}<span class="sr-only"> (opens in a new tab)</span>
+      {fill(t.visit, { title: p.title })}<span class="sr-only"> {t.newTab}</span>
     </a>
   </div>
 </article>

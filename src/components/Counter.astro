@@ -1,0 +1,43 @@
+---
+// Odometer-style number. Renders the final value (no-JS, screen readers),
+// and a wheel per digit that src/scripts/counters.ts rolls from 0 as the section scrolls in.
+interface Props { value: number; text: string; suffix?: string }
+const { value, text, suffix = '' } = Astro.props;
+// place value of each digit, counted from the right (ones = 0)
+const chars = [...text];
+let place = chars.filter((c) => /\d/.test(c)).length;
+const parts = chars.map((c) => (/\d/.test(c) ? { digit: true, place: --place } : { digit: false, ch: c }));
+---
+<span class="n" data-counter={value} data-shown={value}>
+  <span class="sr-only">{text}{suffix}</span>
+  <span class="odo" aria-hidden="true">
+    {parts.map((p) => p.digit
+      ? <span class="wheel" data-place={p.place}><span class="strip">{[0,1,2,3,4,5,6,7,8,9,0].map((d) => <span>{d}</span>)}</span></span>
+      : <span class="sep">{p.ch}</span>)}
+    {suffix && <span class="sep">{suffix}</span>}
+  </span>
+</span>
+
+<style>
+  .odo { display: inline-flex; align-items: flex-start; }
+  .wheel { display: inline-block; height: 1em; overflow: hidden; position: relative; font-variant-numeric: tabular-nums;
+    /* soft fade at the top and bottom edges so digits roll in like a drum */
+    -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+  .strip { display: flex; flex-direction: column; will-change: transform;
+    /* final digit position set from the server render; the script takes over */
+    transform: translateY(calc(var(--pos, 0) * -1em)); }
+  .strip span { display: block; height: 1em; line-height: 1em; text-align: center; }
+  .wheel.lead { opacity: 0.28; transition: opacity .2s; }
+</style>
+
+<script>
+  // set the server-rendered wheels to the final value so the page is right without JS
+  document.querySelectorAll<HTMLElement>('[data-counter]').forEach((n) => {
+    const v = Number(n.dataset.counter);
+    n.querySelectorAll<HTMLElement>('.wheel').forEach((w) => {
+      const p = Number(w.dataset.place);
+      w.querySelector<HTMLElement>('.strip')!.style.setProperty('--pos', String(Math.floor(v / 10 ** p) % 10));
+    });
+  });
+</script>

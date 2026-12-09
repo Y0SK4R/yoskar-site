@@ -1,27 +1,38 @@
+import type { Lang } from './i18n';
 export type Link = { label: string; url: string };
+type T = Record<Lang, string>;
 
 export type Project = {
   slug: string;
   title: string;
-  summary: string;
-  role: string;
+  summary: T;
+  role: T;
   tech: string[];
   live: string;
   label?: 'Concept';
   featured?: boolean;
   /** file names in src/assets/screens/ */
   shots: { desktop: string; phone: string };
-  alt: string;
+  alt: T;
 };
 
 export const profile = {
   name: 'Yoskar',
-  role: 'Website builder & marketer',
-  intro: 'I build websites and help businesses get found online. Everything here I designed and built myself.',
-  about: [
-    "I'm Yoskar, a website builder and marketer. Before this, I ran a YouTube channel that grew to 18,000 subscribers, which taught me how to get people's attention and keep it.",
-    "I'm an optimistic entrepreneur and I'm always looking for something new to learn. If you have a business that needs a better website, I'd like to hear about it.",
-  ],
+  role: { en: 'Website builder & marketer', es: 'Diseño web y marketing' },
+  intro: {
+    en: 'I build websites and help businesses get found online. Everything here I designed and built myself.',
+    es: 'Creo sitios web y ayudo a los negocios a que la gente los encuentre en internet. Todo lo que ves aquí lo diseñé y lo construí yo.',
+  },
+  about: {
+    en: [
+      "I'm Yoskar, a website builder and marketer. Before this, I ran a YouTube channel that grew to 18,000 subscribers, which taught me how to get people's attention and keep it.",
+      "I'm an optimistic entrepreneur and I'm always looking for something new to learn. If you have a business that needs a better website, I'd like to hear about it.",
+    ],
+    es: [
+      'Soy Yoskar. Creo sitios web y me dedico al marketing. Antes de esto tuve un canal de YouTube que llegó a 18,000 suscriptores, y eso me enseñó a captar la atención de la gente y a mantenerla.',
+      'Soy un emprendedor optimista y siempre estoy buscando algo nuevo que aprender. Si tienes un negocio que necesita un mejor sitio web, me encantaría saber de ti.',
+    ],
+  },
   /** Change to 'https://yoskar.com' once the domain is bought and attached in Vercel. */
   siteUrl: 'https://yoskar.vercel.app',
 };
@@ -30,37 +41,61 @@ export const projects: Project[] = [
   {
     slug: 'castillo-mundo-king',
     title: 'Castillo Mundo King',
-    summary:
-      'A website for a five-storey castle full of surrealist art, built by the artist Rolf Schulz on a hill in Sosúa. It covers the history, the collection and how to visit, in Spanish, English and German.',
-    role: 'Designed and built it myself.',
+    summary: {
+      en: 'A website for a five-storey castle full of surrealist art, built by the artist Rolf Schulz on a hill in Sosúa. It covers the history, the collection and how to visit, in Spanish, English and German.',
+      es: 'Un sitio web para un castillo de cinco pisos lleno de arte surrealista, construido por el artista Rolf Schulz en una colina de Sosúa. Cuenta la historia, la colección y cómo visitarlo, en español, inglés y alemán.',
+    },
+    role: {
+      en: 'Designed and built it myself.',
+      es: 'Lo diseñé y lo construí yo.',
+    },
     tech: ['Astro', 'Vercel'],
     live: 'https://castillo-mundo-king.vercel.app',
     featured: true,
     shots: { desktop: 'castillo-mundo-king-desktop.png', phone: 'castillo-mundo-king-phone.png' },
-    alt: 'Castillo Mundo King home page: the castle’s white towers beside the title and a “Planifica tu visita” button.',
+    alt: {
+      en: 'Castillo Mundo King home page: the castle’s white towers beside the title and a “Planifica tu visita” button.',
+      es: 'Página de inicio de Castillo Mundo King: las torres blancas del castillo junto al título y un botón «Planifica tu visita».',
+    },
   },
   {
     slug: 'polanco',
     title: 'Polanco',
-    summary:
-      'A site for a Sosúa workshop that makes aluminium and glass windows, doors and railings to measure. Visitors can browse products and ask for a quote on WhatsApp, in Spanish or English.',
-    role: 'Designed and built it myself.',
+    summary: {
+      en: 'A site for a Sosúa workshop that makes aluminium and glass windows, doors and railings to measure. Visitors can browse products and ask for a quote on WhatsApp, in Spanish or English.',
+      es: 'Un sitio para un taller de Sosúa que fabrica a la medida ventanas, puertas y barandas de aluminio y vidrio. Los visitantes pueden ver los productos y pedir una cotización por WhatsApp, en español o en inglés.',
+    },
+    role: {
+      en: 'Designed and built it myself.',
+      es: 'Lo diseñé y lo construí yo.',
+    },
     tech: ['HTML', 'CSS', 'JavaScript', 'Vercel'],
     live: 'https://polanco-puertas-ventanas.vercel.app',
     shots: { desktop: 'polanco-desktop.png', phone: 'polanco-phone.png' },
-    alt: 'Polanco home page: the headline “Windows, doors and railings, made to measure in Sosúa” next to a sliding window.',
+    alt: {
+      en: 'Polanco home page: the headline “Windows, doors and railings, made to measure in Sosúa” next to a sliding window.',
+      es: 'Página de inicio de Polanco: el titular «Windows, doors and railings, made to measure in Sosúa» junto a una ventana corrediza.',
+    },
   },
   {
     slug: 'serservis-greenline',
     title: 'Serservis GreenLine',
-    summary:
-      'A redesign proposal for a solar energy company in Sosúa that sells, installs and maintains solar systems. On phones, the WhatsApp and call buttons stay within reach as you scroll.',
-    role: 'Designed and built it myself.',
+    summary: {
+      en: 'A redesign proposal for a solar energy company in Sosúa that sells, installs and maintains solar systems. On phones, the WhatsApp and call buttons stay within reach as you scroll.',
+      es: 'Una propuesta de rediseño para una empresa de energía solar en Sosúa que vende, instala y da mantenimiento a sistemas solares. En el celular, los botones de WhatsApp y de llamada siempre quedan a mano mientras bajas por la página.',
+    },
+    role: {
+      en: 'Designed and built it myself.',
+      es: 'Lo diseñé y lo construí yo.',
+    },
     tech: ['Vite', 'Vercel'],
     live: 'https://serservis-greenline-demo.vercel.app',
     label: 'Concept',
     shots: { desktop: 'serservis-greenline-desktop.png', phone: 'serservis-greenline-phone.png' },
-    alt: 'Serservis GreenLine home page on a phone: “Energía solar en Sosúa” with WhatsApp and call buttons.',
+    alt: {
+      en: 'Serservis GreenLine home page on a phone: “Energía solar en Sosúa” with WhatsApp and call buttons.',
+      es: 'Página de inicio de Serservis GreenLine en un celular: «Energía solar en Sosúa» con botones de WhatsApp y de llamada.',
+    },
   },
 ];
 
@@ -78,11 +113,11 @@ export const contact = {
   whatsapp: { label: 'WhatsApp', url: 'https://wa.me/18299803707' },
 };
 
-export type Language = { name: string; flag?: 'nl' | 'do' };
+export type Language = { name: T; flag?: 'nl' | 'do' };
 export const languages: Language[] = [
-  { name: 'Dutch', flag: 'nl' },
-  { name: 'English' },
-  { name: 'Spanish', flag: 'do' },
+  { name: { en: 'Dutch', es: 'Neerlandés' }, flag: 'nl' },
+  { name: { en: 'English', es: 'Inglés' } },
+  { name: { en: 'Spanish', es: 'Español' }, flag: 'do' },
 ];
 
 /**
@@ -103,7 +138,7 @@ export const platforms: Platform[] = [
   { name: 'Apple', logo: 'apple', color: '#3a3f47', ink: '#ffffff', x: 2, y: 55, size: 54, depth: 'back', phone: [50, 100] },
   { name: 'Google', logo: 'google', color: '#eef2f7', ink: '#4285f4', x: 24, y: 40, size: 70, depth: 'front', phone: [8, 80] },
   { name: 'Instagram', logo: 'instagram', color: '#e1306c', ink: '#ffffff', x: 62, y: 2, size: 58, depth: 'back', phone: [64, 3] },
-  { name: 'TikTok', logo: 'tiktok', color: '#16181d', ink: '#ffffff', x: 84, y: 44, size: 66, depth: 'front', phone: [92, 76] },
+  { name: 'TikTok', logo: 'tiktok', color: '#16181d', ink: '#ffffff', x: 84, y: 44, size: 66, depth: 'front', phone: [74, 97] },
   { name: 'Gemini', logo: 'gemini', color: '#4b6bfb', ink: '#ffffff', x: 42, y: 96, size: 54, depth: 'back', phone: [34, 98] },
   { name: 'DaVinci Resolve', logo: 'davinci', color: '#233a51', ink: '#ffffff', x: 4, y: 90, size: 64, depth: 'front', phone: [50, 6] },
   { name: 'Photoshop', logo: 'photoshop', color: '#001e36', ink: '#31a8ff', x: 96, y: 96, size: 56, depth: 'back', phone: [70, 100] },
