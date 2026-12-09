@@ -1,0 +1,77 @@
+// Run: npm run build && node tests/e2e.mjs   (serves dist/ on a local port)
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
+const server = createServer(async (req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0]);
+  if (p.endsWith('/')) p += 'index.html';
+  try { const b = await readFile(join('dist', p)); res.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' }); res.end(b); }
+  catch { res.writeHead(404); res.end('nf'); }
+}).listen(4399);
+const URL = 'http://localhost:4399/';
+
+let failed = 0;
+const check = (name, ok, info = '') => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' ' + info}`); if (!ok) failed++; };
+
+const browser = await chromium.launch();
+const phone = await browser.newPage({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+await phone.goto(URL);
+
+check('h1 is Yoskar', (await phone.locator('h1').innerText()).trim() === 'Yoskar');
+const see = phone.getByRole('link', { name: 'See my work' });
+check('See my work links to #work', (await see.getAttribute('href')) === '#work');
+check('See my work visible without scrolling', (await see.boundingBox()).y + 44 < 740);
+const shot = phone.locator('#work img').first();
+const sb = await shot.boundingBox();
+check('featured screenshot starts on first phone screen', sb && sb.y < 740, JSON.stringify(sb));
+check('featured screenshot is at least 70% of width', sb && sb.width >= 252, JSON.stringify(sb));
+check('mailto link present', (await phone.locator('a[href="mailto:yoskarvanderaa@gmail.com"]').count()) > 0);
+check('tel link present', (await phone.locator('a[href="tel:+18299803707"]').count()) > 0);
+check('WhatsApp link present', (await phone.locator('a[href="https://wa.me/18299803707"]').count()) > 0);
+check('GitHub profile button', (await phone.getByRole('link', { name: /GitHub/ }).count()) > 0);
+check('no YouTube link', (await phone.locator('a[href*="youtube.com"]').count()) === 0);
+check('Concept label on Serservis', (await phone.locator('[data-slug="serservis-greenline"]').innerText()).includes('Concept'));
+check('milestones attributed to YouTube', /YouTube/.test(await phone.locator('#videos').innerText()) && /over 10 million views/.test(await phone.locator('#videos').innerText()));
+
+const ext = await phone.$$eval('a[href^="http"]', (as) => as.filter((a) => a.target !== '_blank' || !/noopener/.test(a.rel)).map((a) => a.href));
+check('external links open safely in new tab', ext.length === 0, ext.join(','));
+const tooSmall = await phone.$$eval('nav a, .btn', (els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.height < 44; }).map((e) => e.textContent.trim()));
+check('touch targets >= 44px', tooSmall.length === 0, tooSmall.join(','));
+
+await phone.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+await phone.waitForTimeout(300);
+const navTop = (await phone.locator('nav.dock').boundingBox()).y;
+const lastLink = await phone.locator('#contact a').last().boundingBox();
+check('contact links clear the floating nav at page bottom', lastLink.y + lastLink.height <= navTop, `${lastLink.y + lastLink.height} > ${navTop}`);
+
+await phone.keyboard.press('Tab');
+check('first Tab focuses skip link', (await phone.evaluate(() => document.activeElement.textContent.trim())) === 'Skip to my work');
+
+const css = (await Promise.all((await phone.$$eval('link[rel=stylesheet]', (l) => l.map((x) => x.href))).map((h) => fetch(h).then((r) => r.text())))).join('') + (await phone.$$eval('style', (s) => s.map((x) => x.textContent).join('')));
+check('reduced-transparency fallback', css.includes('prefers-reduced-transparency'));
+check('no-backdrop-filter fallback', /@supports not \(\(?backdrop-filter/.test(css));
+check('reduced-motion rule', css.includes('prefers-reduced-motion'));
+
+const nojs = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 740 } });
+await nojs.goto(URL);
+check('content renders without JS', (await nojs.locator('body').innerText()).includes('Castillo Mundo King'));
+
+const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await desk.goto(URL);
+const overflow = await phone.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+check('no horizontal scroll on phone', !overflow);
+const fb = await desk.locator('#work img').first().boundingBox();
+check('desktop featured shot within first screen', fb.y < 900);
+
+await desk.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 50)); } });
+await desk.waitForTimeout(500);
+const broken2 = await desk.$$eval('img', (imgs) => imgs.filter((i) => i.naturalWidth === 0).map((i) => i.src));
+check('all images load after scroll', broken2.length === 0, broken2.join(','));
+
+await browser.close(); server.close();
+console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
+process.exit(failed ? 1 : 0);

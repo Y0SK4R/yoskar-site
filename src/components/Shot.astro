@@ -1,0 +1,28 @@
+---
+// Art-directed screenshot: phone capture on narrow screens, desktop capture on wide ones.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/screens/*.png', { eager: true });
+const pick = (name: string) => files[`../assets/screens/${name}`].default;
+
+interface Props { desktop: string; phone: string; alt: string; eager?: boolean; phoneMax?: number }
+const { desktop, phone, alt, eager = false, phoneMax = 759 } = Astro.props;
+const d = pick(desktop), p = pick(phone);
+const dW = [720, 1080, 1440], pW = [390, 600, 780];
+const dSet = await Promise.all(dW.map((w) => getImage({ src: d, width: w, format: 'webp', quality: 78 })));
+const pSet = await Promise.all(pW.map((w) => getImage({ src: p, width: w, format: 'webp', quality: 78 })));
+const srcset = (set: Awaited<ReturnType<typeof getImage>>[], ws: number[]) => set.map((s, i) => `${s.src} ${ws[i]}w`).join(', ');
+---
+<picture>
+  <source media={`(max-width: ${phoneMax}px)`} srcset={srcset(pSet, pW)} sizes="(max-width: 759px) 82vw, 400px" width={p.width} height={p.height} />
+  <img
+    src={dSet[1].src}
+    srcset={srcset(dSet, dW)}
+    sizes="(min-width: 1120px) 640px, 60vw"
+    width={d.width} height={d.height}
+    alt={alt}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    decoding="async"
+  />
+</picture>

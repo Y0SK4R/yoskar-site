@@ -7,7 +7,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "test:e2e": "playwright test --trace off",
+    "test:e2e": "astro build >/dev/null && NODE_PATH=$(npm root -g) node tests/e2e.mjs",
     "card": "node card/make-card.mjs"
   },
   "dependencies": {

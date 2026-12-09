@@ -1,0 +1,63 @@
+---
+const items = [
+  { href: '#work', label: 'Work' },
+  { href: '#videos', label: 'Videos' },
+  { href: '#about', label: 'About' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+<nav class="dock" aria-label="Sections">
+  <ul>
+    {items.map((i) => <li><a href={i.href} data-section={i.href.slice(1)}>{i.label}</a></li>)}
+  </ul>
+</nav>
+
+<script>
+  // Mark the section in view with aria-current. Purely progressive: links work without it.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.dock a')];
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      for (const l of links) {
+        if (l.dataset.section === e.target.id) l.setAttribute('aria-current', 'location');
+        else l.removeAttribute('aria-current');
+      }
+    }
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach((l) => { const s = document.getElementById(l.dataset.section!); if (s) io.observe(s); });
+</script>
+
+<style>
+  .dock {
+    position: fixed; z-index: 40; left: 50%; transform: translateX(-50%);
+    bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom));
+    height: var(--dock-h); padding: 6px; border-radius: 999px;
+    /* Liquid-glass pill: tint strong enough that ink labels keep >= 4.5:1 over any screenshot */
+    background: rgb(237 242 241 / 0.78);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    border: 1px solid rgb(13 34 51 / 0.10);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 8px 24px -10px rgb(13 34 51 / 0.35);
+    max-width: calc(100vw - 24px);
+  }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; height: 100%; }
+  a {
+    display: flex; align-items: center; min-height: 44px; height: 100%; padding: 0 14px;
+    border-radius: 999px; color: var(--ink); font-weight: 600; font-size: .9375rem; text-decoration: none;
+  }
+  a:hover { background: rgb(13 34 51 / 0.06); color: var(--ink); }
+  a[aria-current] { background: var(--ink); color: #fff; }
+  @media (min-width: 760px) {
+    .dock { bottom: auto; top: 16px; }
+    a { padding: 0 18px; }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .dock { background: var(--mist); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .dock { background: var(--mist); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (forced-colors: active) {
+    .dock { background: Canvas; border-color: CanvasText; }
+  }
+</style>

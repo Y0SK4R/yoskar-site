@@ -1,0 +1,161 @@
+---
+import '../styles/global.css';
+import Dock from '../components/Dock.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { profile, projects, socials, contact, youtube } from '../data/content';
+
+const featured = projects.find((p) => p.featured)!;
+const rest = projects.filter((p) => !p.featured);
+const title = `${profile.name}: ${profile.role}`;
+const description = profile.intro;
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href="https://yoskar.com/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#edf2f1" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yoskar.com/" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content="https://yoskar.com/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+  <a class="skip" href="#work">Skip to my work</a>
+  <Dock />
+
+  <main>
+    <header class="hero wrap" id="top">
+      <h1>{profile.name}</h1>
+      <p class="role">{profile.role}</p>
+      <p class="intro measure">{profile.intro}</p>
+      <div class="actions">
+        <a class="btn btn-solid" href="#work">See my work</a>
+        <a class="btn btn-line" href="#contact">Get in touch</a>
+      </div>
+    </header>
+
+    <section id="work" class="wrap work" aria-labelledby="work-h">
+      <h2 id="work-h" class="sr-only">Selected work</h2>
+      <ProjectCard project={featured} featured />
+      {rest.length > 0 && (
+        <div class="more">
+          {rest.map((p) => <ProjectCard project={p} />)}
+        </div>
+      )}
+      <div class="github">
+        <p>More of my code is on GitHub.</p>
+        <a class="btn btn-line ext" href={socials.github.url} target="_blank" rel="noopener">
+          See my GitHub<span class="sr-only"> profile, {socials.github.label} (opens in a new tab)</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="videos" class="videos" aria-labelledby="videos-h">
+      <div class="wrap videos-in">
+        <div>
+          <h2 id="videos-h">Before this, I made videos</h2>
+          <p class="measure">
+            My YouTube channel, {youtube.name}, reached {youtube.subscribers} subscribers and {youtube.views} views.
+            The channel isn't online anymore, but making videos week after week taught me to finish things and put
+            them in front of people. I still work that way.
+          </p>
+        </div>
+        <figure class="figures" aria-label={`YouTube channel ${youtube.name}`}>
+          <div><span class="n">18,000</span><span class="l">subscribers</span></div>
+          <div><span class="n">10M+</span><span class="l">views</span></div>
+          <figcaption>YouTube, {youtube.name}</figcaption>
+        </figure>
+        <p class="still">
+          You can still find me on{' '}
+          <a class="ext" href={socials.tiktok.url} target="_blank" rel="noopener">TikTok, {socials.tiktok.label}<span class="sr-only"> (opens in a new tab)</span></a>{' '}
+          and{' '}
+          <a class="ext" href={socials.instagram.url} target="_blank" rel="noopener">Instagram, {socials.instagram.label}<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+      </div>
+    </section>
+
+    <section id="about" class="wrap about" aria-labelledby="about-h">
+      <h2 id="about-h">About me</h2>
+      <div class="measure">
+        {profile.about.map((para) => <p>{para}</p>)}
+      </div>
+    </section>
+
+    <section id="contact" class="wrap contact" aria-labelledby="contact-h">
+      <h2 id="contact-h">Want to talk?</h2>
+      <p class="measure">The quickest way to reach me is email. You can also call or message me on WhatsApp.</p>
+      <div class="actions">
+        <a class="btn btn-solid" href={contact.email.url}>Email me</a>
+        <a class="btn btn-line ext" href={contact.whatsapp.url} target="_blank" rel="noopener">Message me on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
+      </div>
+      <ul class="details">
+        <li><span>Email</span> <a href={contact.email.url}>{contact.email.label}</a></li>
+        <li><span>Phone</span> <a href={contact.phone.url}>{contact.phone.label}</a></li>
+        <li><span>Instagram</span> <a class="ext" href={socials.instagram.url} target="_blank" rel="noopener">{socials.instagram.label}<span class="sr-only"> (opens in a new tab)</span></a></li>
+        <li><span>TikTok</span> <a class="ext" href={socials.tiktok.url} target="_blank" rel="noopener">{socials.tiktok.label}<span class="sr-only"> (opens in a new tab)</span></a></li>
+        <li><span>GitHub</span> <a class="ext" href={socials.github.url} target="_blank" rel="noopener">{socials.github.label}<span class="sr-only"> (opens in a new tab)</span></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>© {year} {profile.name}. {profile.domain}</p>
+  </footer>
+</body>
+</html>
+
+<style>
+  main > * + * { margin-top: 72px; }
+  @media (min-width: 760px) { main > * + * { margin-top: 112px; } }
+
+  /* Hero: the name is the one loud thing on the page */
+  .hero { padding-top: 28px; display: grid; gap: 12px; justify-items: start; }
+  h1 {
+    font-size: clamp(4.25rem, 21vw, 11rem); font-weight: 800; font-stretch: 75%;
+    line-height: .82; letter-spacing: -0.03em; margin-left: -0.04em;
+  }
+  .role { font-family: var(--display); font-weight: 600; font-stretch: 85%; font-size: clamp(1.25rem, 4vw, 1.75rem); color: var(--sea); }
+  .intro { color: var(--ink); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .hero + .work { margin-top: 36px; }
+  @media (min-width: 760px) { .hero { padding-top: 120px; } .hero + .work { margin-top: 56px; } }
+
+  .work { display: grid; gap: 56px; }
+  .more { display: grid; gap: 56px; }
+  @media (min-width: 760px) { .more { grid-template-columns: 1fr 1fr; gap: 40px; } }
+  .github { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-top: 28px; border-top: 1px solid var(--line); }
+
+  /* Videos: a different era, so a different ground */
+  .videos { background: var(--ink); color: #e6eef0; padding-block: 64px; }
+  @media (min-width: 760px) { .videos { padding-block: 96px; } }
+  .videos h2 { color: #fff; margin-bottom: 16px; }
+  .videos-in { display: grid; gap: 32px; }
+  @media (min-width: 900px) { .videos-in { grid-template-columns: 1.1fr 1fr; align-items: end; column-gap: 64px; } .still { grid-column: 1 / -1; } }
+  .figures { margin: 0; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px 40px; }
+  .figures div { display: grid; }
+  .n { font-family: var(--display); font-weight: 800; font-stretch: 75%; font-size: clamp(3.5rem, 13vw, 6.5rem); line-height: .9; color: var(--sun); }
+  .l { font-size: 1rem; color: #c3d2d6; }
+  .figures figcaption { grid-column: 1 / -1; margin-top: 10px; font-size: .9375rem; color: #c3d2d6; }
+  .videos a { color: #fff; }
+  .videos a:hover { color: var(--sun); }
+  .videos :focus-visible { outline-color: var(--sun); }
+
+  .about { display: grid; gap: 16px; }
+  .about .measure { display: grid; gap: 14px; }
+
+  .contact { display: grid; gap: 16px; justify-items: start; }
+  .details { list-style: none; margin: 8px 0 0; padding: 0; display: grid; width: 100%; max-width: 560px; border-top: 1px solid var(--line); }
+  .details li { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); min-height: 52px; }
+  .details span:first-child { color: var(--muted); }
+  .details a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; overflow-wrap: anywhere; text-align: right; }
+
+  .foot { margin-top: 72px; padding-block: 28px; color: var(--muted); font-size: .9375rem; }
+  @media (max-width: 759px) { .contact .actions .btn { width: 100%; } }
+</style>

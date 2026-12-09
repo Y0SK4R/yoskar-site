@@ -1,0 +1,57 @@
+---
+import Shot from './Shot.astro';
+import type { Project } from '../data/content';
+interface Props { project: Project; featured?: boolean }
+const { project: p, featured = false } = Astro.props;
+---
+<article class:list={['project', { featured }]} data-slug={p.slug}>
+  <a class="frame" href={p.live} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+    <span class="bar"><span class="dots"></span><span class="url">{p.live.replace('https://', '')}</span></span>
+    <Shot desktop={p.shots.desktop} phone={p.shots.phone} alt={p.alt} eager={featured} />
+  </a>
+  <div class="text">
+    {p.label && <p class="tag">{p.label}</p>}
+    <h3>{p.title}</h3>
+    <p class="summary">{p.summary}</p>
+    <dl>
+      <div><dt>What I did</dt><dd>{p.role}</dd></div>
+      <div><dt>Built with</dt><dd>{p.tech.join(', ')}</dd></div>
+    </dl>
+    <a class:list={['btn', featured ? 'btn-solid' : 'btn-line', 'ext']} href={p.live} target="_blank" rel="noopener">
+      Visit {p.title}<span class="sr-only"> (opens in a new tab)</span>
+    </a>
+  </div>
+</article>
+
+<style>
+  .project { display: grid; gap: 20px; }
+  .frame {
+    display: block; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; overflow: hidden; color: var(--muted); text-decoration: none;
+  }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: .8125rem; }
+  .dots { width: 34px; height: 8px; background: radial-gradient(circle, var(--line) 3.5px, transparent 4px) 0 0/12px 8px repeat-x; flex: none; }
+  .url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .frame :global(img) { width: 100%; }
+  .text { display: grid; gap: 14px; align-content: start; justify-items: start; }
+  .tag {
+    font-size: .875rem; font-weight: 600; color: var(--ink); background: var(--sun);
+    padding: 2px 10px; border-radius: 6px;
+  }
+  .summary { color: var(--ink); max-width: 58ch; }
+  dl { margin: 0; display: grid; gap: 6px; font-size: .9375rem; }
+  dl div { display: flex; flex-wrap: wrap; gap: 0 8px; }
+  dt { color: var(--muted); }
+  dt::after { content: ':'; }
+  dd { margin: 0; }
+
+  /* phone: the phone screenshot reads best narrower than the column, centred */
+  @media (max-width: 759px) {
+    .frame { width: 82%; margin-inline: auto; }
+    .project .btn { width: 100%; }
+  }
+  @media (min-width: 760px) {
+    .project { grid-template-columns: 7fr 5fr; gap: 40px; align-items: center; }
+    .project:not(.featured) { grid-template-columns: 1fr; gap: 20px; align-items: start; }
+  }
+</style>
