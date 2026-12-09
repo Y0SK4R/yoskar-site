@@ -1,2 +1,2 @@
 import { defineConfig } from 'astro/config';
-export default defineConfig({ site: 'https://yoskar.com', trailingSlash: 'ignore' });
+export default defineConfig({ site: 'https://yoskar.vercel.app', trailingSlash: 'ignore' });

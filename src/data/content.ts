@@ -22,7 +22,8 @@ export const profile = {
     "I'm Yoskar, a website builder and marketer. Before this, I ran a YouTube channel that grew to 18,000 subscribers, which taught me how to get people's attention and keep it.",
     "I'm an optimistic entrepreneur and I'm always looking for something new to learn. If you have a business that needs a better website, I'd like to hear about it.",
   ],
-  domain: 'yoskar.com',
+  /** Change to 'https://yoskar.com' once the domain is bought and attached in Vercel. */
+  siteUrl: 'https://yoskar.vercel.app',
 };
 
 export const projects: Project[] = [

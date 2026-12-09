@@ -25,14 +25,14 @@ const iconLinks = [
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href="https://yoskar.com/" />
+  <link rel="canonical" href={`${profile.siteUrl}/`} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#050d14" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://yoskar.com/" />
+  <meta property="og:url" content={`${profile.siteUrl}/`} />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:image" content="https://yoskar.com/og.png" />
+  <meta property="og:image" content={`${profile.siteUrl}/og.png`} />
   <meta name="twitter:card" content="summary_large_image" />
 </head>
 <body>
@@ -122,7 +122,7 @@ const iconLinks = [
   </main>
 
   <footer class="wrap foot">
-    <p>© {year} {profile.name}. {profile.domain}</p>
+    <p>© {year} {profile.name}</p>
   </footer>
 </body>
 </html>
