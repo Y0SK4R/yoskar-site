@@ -78,7 +78,7 @@ const tab = await browser.newPage({ viewport: { width: 820, height: 1180 } });
 await tab.goto(URL);
 for (const [label, pg] of [['phone', phone], ['tablet', tab], ['desktop', desk]]) {
   await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(200);
-  check(`${label}: nine platform bubbles`, (await pg.locator('.bubble').count()) === 9);
+  check(`${label}: fifteen platform bubbles`, (await pg.locator('.bubble').count()) === 15);
   const keep = [];
   for (const sel of ['.hero .role', '.hero .intro', '.hero .actions .btn', '.hero .langs']) for (const el of await pg.locator(sel).all()) keep.push(await el.boundingBox());
   const front = [];
@@ -86,7 +86,7 @@ for (const [label, pg] of [['phone', phone], ['tablet', tab], ['desktop', desk]]
   const hits = front.filter((f) => keep.some((k) => overlaps(f, k)));
   check(`${label}: front bubbles never cover the role, intro, buttons or languages`, hits.length === 0, JSON.stringify(hits));
 }
-check('platform names available to screen readers', (await desk.locator('.hero [aria-label="Platforms I use"] li').count()) === 9);
+check('platform names available to screen readers', (await desk.locator('.hero [aria-label="Platforms I use"] li').count()) === 15);
 const about = await desk.locator('#about').innerText();
 check('languages listed in About', ['Dutch', 'English', 'Spanish'].every((l) => about.includes(l)));
 check('Dutch flag labelled', (await desk.locator('[aria-label="Flag of the Netherlands"]').count()) > 0);

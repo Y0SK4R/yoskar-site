@@ -23,7 +23,7 @@ const list = platforms.map((p, i) => ({ ...p, i })).filter((p) => p.depth === de
   .bubbles.front { z-index: 3; }
 
   .bubble {
-    --k: 0.52;                                  /* phone scale */
+    --k: 0.5;                                   /* phone scale */
     position: absolute; left: var(--px); top: var(--py);
     width: calc(var(--s) * var(--k) * 1px); aspect-ratio: 1; border-radius: 50%;
     display: grid; place-items: center;

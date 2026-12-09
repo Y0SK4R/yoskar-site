@@ -92,13 +92,19 @@ export const languages: Language[] = [
  */
 export type Platform = { name: string; logo: string; color: string; ink: string; x: number; y: number; size: number; depth: 'front' | 'back'; phone: [number, number] };
 export const platforms: Platform[] = [
-  { name: 'Claude',   logo: 'claude',   color: '#d97757', ink: '#fff7f2', x: 9,  y: 14, size: 104, depth: 'front', phone: [10, 12] },
-  { name: 'Vercel',   logo: 'vercel',   color: '#2a2f36', ink: '#ffffff', x: 33, y: 2,  size: 66,  depth: 'back', phone: [30, 4] },
-  { name: 'GitHub',   logo: 'github',   color: '#30363d', ink: '#ffffff', x: 70, y: 96, size: 70,  depth: 'back', phone: [86, 97] },
-  { name: 'ChatGPT',  logo: 'chatgpt',  color: '#10a37f', ink: '#ffffff', x: 18, y: 88, size: 88,  depth: 'front', phone: [7, 50] },
-  { name: 'Figma',    logo: 'figma',    color: '#a259ff', ink: '#ffffff', x: 90, y: 74, size: 108, depth: 'front', phone: [93, 46] },
-  { name: 'Supabase', logo: 'supabase', color: '#1f3a2e', ink: '#3ecf8e', x: 78, y: 8,  size: 80,  depth: 'front', phone: [80, 7] },
-  { name: 'Windows',  logo: 'windows',  color: '#0078d4', ink: '#ffffff', x: 52, y: 100, size: 56, depth: 'back', phone: [14, 97] },
-  { name: 'Android',  logo: 'android',  color: '#3ddc84', ink: '#06301a', x: 98, y: 30, size: 62,  depth: 'back', phone: [94, 22] },
-  { name: 'Apple',    logo: 'apple',    color: '#3a3f47', ink: '#ffffff', x: 2,  y: 55, size: 58,  depth: 'back', phone: [50, 100] },
+  { name: 'Claude', logo: 'claude', color: '#d97757', ink: '#fff7f2', x: 9, y: 14, size: 96, depth: 'front', phone: [10, 12] },
+  { name: 'Vercel', logo: 'vercel', color: '#2a2f36', ink: '#ffffff', x: 33, y: 4, size: 60, depth: 'back', phone: [30, 4] },
+  { name: 'GitHub', logo: 'github', color: '#30363d', ink: '#ffffff', x: 70, y: 94, size: 62, depth: 'back', phone: [86, 97] },
+  { name: 'ChatGPT', logo: 'chatgpt', color: '#10a37f', ink: '#ffffff', x: 18, y: 86, size: 82, depth: 'front', phone: [7, 50] },
+  { name: 'Figma', logo: 'figma', color: '#a259ff', ink: '#ffffff', x: 90, y: 74, size: 96, depth: 'front', phone: [93, 46] },
+  { name: 'Supabase', logo: 'supabase', color: '#1f3a2e', ink: '#3ecf8e', x: 78, y: 8, size: 74, depth: 'front', phone: [80, 7] },
+  { name: 'Windows', logo: 'windows', color: '#0078d4', ink: '#ffffff', x: 52, y: 98, size: 52, depth: 'back', phone: [14, 97] },
+  { name: 'Android', logo: 'android', color: '#3ddc84', ink: '#06301a', x: 98, y: 30, size: 58, depth: 'back', phone: [94, 22] },
+  { name: 'Apple', logo: 'apple', color: '#3a3f47', ink: '#ffffff', x: 2, y: 55, size: 54, depth: 'back', phone: [50, 100] },
+  { name: 'Google', logo: 'google', color: '#eef2f7', ink: '#4285f4', x: 24, y: 40, size: 70, depth: 'front', phone: [8, 80] },
+  { name: 'Instagram', logo: 'instagram', color: '#e1306c', ink: '#ffffff', x: 62, y: 2, size: 58, depth: 'back', phone: [64, 3] },
+  { name: 'TikTok', logo: 'tiktok', color: '#16181d', ink: '#ffffff', x: 84, y: 44, size: 66, depth: 'front', phone: [92, 76] },
+  { name: 'Gemini', logo: 'gemini', color: '#4b6bfb', ink: '#ffffff', x: 42, y: 96, size: 54, depth: 'back', phone: [34, 98] },
+  { name: 'DaVinci Resolve', logo: 'davinci', color: '#233a51', ink: '#ffffff', x: 4, y: 90, size: 64, depth: 'front', phone: [50, 6] },
+  { name: 'Photoshop', logo: 'photoshop', color: '#001e36', ink: '#31a8ff', x: 96, y: 96, size: 56, depth: 'back', phone: [70, 100] },
 ];
