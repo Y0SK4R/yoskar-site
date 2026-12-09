@@ -3,3 +3,5 @@ dist
 .astro
 .superpowers
 test-results
+.vercel
+.env*
