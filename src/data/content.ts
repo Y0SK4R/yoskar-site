@@ -77,3 +77,28 @@ export const contact = {
   phone: { label: '+1 829 980 3707', url: 'tel:+18299803707' },
   whatsapp: { label: 'WhatsApp', url: 'https://wa.me/18299803707' },
 };
+
+export type Language = { name: string; flag?: 'nl' | 'do' };
+export const languages: Language[] = [
+  { name: 'Dutch', flag: 'nl' },
+  { name: 'English' },
+  { name: 'Spanish', flag: 'do' },
+];
+
+/**
+ * Platforms shown as 3D bubbles in the hero.
+ * x/y: centre position in % of the hero stage (phone: [x, y] used below 1100px); size in px at desktop; depth: 'front' sits over the name, 'back' behind it.
+ * color: sphere base colour; ink: logo colour.
+ */
+export type Platform = { name: string; logo: string; color: string; ink: string; x: number; y: number; size: number; depth: 'front' | 'back'; phone: [number, number] };
+export const platforms: Platform[] = [
+  { name: 'Claude',   logo: 'claude',   color: '#d97757', ink: '#fff7f2', x: 9,  y: 14, size: 104, depth: 'front', phone: [10, 12] },
+  { name: 'Vercel',   logo: 'vercel',   color: '#2a2f36', ink: '#ffffff', x: 33, y: 2,  size: 66,  depth: 'back', phone: [30, 4] },
+  { name: 'GitHub',   logo: 'github',   color: '#30363d', ink: '#ffffff', x: 70, y: 96, size: 70,  depth: 'back', phone: [86, 97] },
+  { name: 'ChatGPT',  logo: 'chatgpt',  color: '#10a37f', ink: '#ffffff', x: 18, y: 88, size: 88,  depth: 'front', phone: [7, 50] },
+  { name: 'Figma',    logo: 'figma',    color: '#a259ff', ink: '#ffffff', x: 90, y: 74, size: 108, depth: 'front', phone: [93, 46] },
+  { name: 'Supabase', logo: 'supabase', color: '#1f3a2e', ink: '#3ecf8e', x: 78, y: 8,  size: 80,  depth: 'front', phone: [80, 7] },
+  { name: 'Windows',  logo: 'windows',  color: '#0078d4', ink: '#ffffff', x: 52, y: 100, size: 56, depth: 'back', phone: [14, 97] },
+  { name: 'Android',  logo: 'android',  color: '#3ddc84', ink: '#06301a', x: 98, y: 30, size: 62,  depth: 'back', phone: [94, 22] },
+  { name: 'Apple',    logo: 'apple',    color: '#3a3f47', ink: '#ffffff', x: 2,  y: 55, size: 58,  depth: 'back', phone: [50, 100] },
+];

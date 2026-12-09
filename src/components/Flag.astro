@@ -1,0 +1,28 @@
+---
+// Simplified flags drawn as SVG so they render on every OS (Windows has no emoji flags).
+// The Dominican coat of arms is left out: at this size it would be an unreadable smudge.
+interface Props { code: 'nl' | 'do'; size?: number }
+const { code, size = 22 } = Astro.props;
+const label = code === 'nl' ? 'Flag of the Netherlands' : 'Flag of the Dominican Republic';
+---
+<svg class="flag" role="img" aria-label={label} viewBox="0 0 30 20" width={size} height={Math.round(size * 2 / 3)}>
+  {code === 'nl' ? (
+    <>
+      <rect width="30" height="20" fill="#21468b" />
+      <rect width="30" height="13.34" fill="#ffffff" />
+      <rect width="30" height="6.67" fill="#ae1c28" />
+    </>
+  ) : (
+    <>
+      <rect width="30" height="20" fill="#ffffff" />
+      <rect width="13" height="8.5" fill="#002d62" />
+      <rect x="17" width="13" height="8.5" fill="#ce1126" />
+      <rect y="11.5" width="13" height="8.5" fill="#ce1126" />
+      <rect x="17" y="11.5" width="13" height="8.5" fill="#002d62" />
+    </>
+  )}
+</svg>
+
+<style>
+  .flag { display: inline-block; flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 2px 6px rgb(0 0 0 / 0.4); vertical-align: -3px; }
+</style>

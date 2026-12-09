@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { profile, projects, socials, contact, youtube } from '../src/data/content';
+import { profile, projects, socials, contact, youtube, languages, platforms } from '../src/data/content';
+import { logos } from '../src/data/logos';
 
 const all = JSON.stringify({ profile, projects, socials, contact, youtube });
 
@@ -53,5 +54,16 @@ describe('content', () => {
 
   it('ships no placeholders', () => {
     expect(all).not.toMatch(/\[[A-Z][^\]]*\]/);
+  });
+
+  it('lists the three languages, with the Dutch and Dominican flags', () => {
+    expect(languages.map((l) => l.name)).toEqual(['Dutch', 'English', 'Spanish']);
+    expect(languages.find((l) => l.name === 'Dutch')!.flag).toBe('nl');
+    expect(languages.find((l) => l.name === 'Spanish')!.flag).toBe('do');
+  });
+
+  it('shows exactly the nine platforms, each with a logo', () => {
+    expect(platforms.map((p) => p.name)).toEqual(['Claude', 'Vercel', 'GitHub', 'ChatGPT', 'Figma', 'Supabase', 'Windows', 'Android', 'Apple']);
+    for (const p of platforms) expect(logos[p.logo], p.name).toMatch(/^[Mm]/);
   });
 });

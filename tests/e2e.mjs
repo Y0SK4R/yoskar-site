@@ -72,6 +72,31 @@ await desk.waitForTimeout(500);
 const broken2 = await desk.$$eval('img', (imgs) => imgs.filter((i) => i.naturalWidth === 0).map((i) => i.src));
 check('all images load after scroll', broken2.length === 0, broken2.join(','));
 
+// --- bubbles and languages ---
+const overlaps = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+const tab = await browser.newPage({ viewport: { width: 820, height: 1180 } });
+await tab.goto(URL);
+for (const [label, pg] of [['phone', phone], ['tablet', tab], ['desktop', desk]]) {
+  await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(200);
+  check(`${label}: nine platform bubbles`, (await pg.locator('.bubble').count()) === 9);
+  const keep = [];
+  for (const sel of ['.hero .role', '.hero .intro', '.hero .actions .btn', '.hero .langs']) for (const el of await pg.locator(sel).all()) keep.push(await el.boundingBox());
+  const front = [];
+  for (const el of await pg.locator('.bubble.front').all()) front.push(await el.boundingBox());
+  const hits = front.filter((f) => keep.some((k) => overlaps(f, k)));
+  check(`${label}: front bubbles never cover the role, intro, buttons or languages`, hits.length === 0, JSON.stringify(hits));
+}
+check('platform names available to screen readers', (await desk.locator('.hero [aria-label="Platforms I use"] li').count()) === 9);
+const about = await desk.locator('#about').innerText();
+check('languages listed in About', ['Dutch', 'English', 'Spanish'].every((l) => about.includes(l)));
+check('Dutch flag labelled', (await desk.locator('[aria-label="Flag of the Netherlands"]').count()) > 0);
+check('Dominican flag labelled', (await desk.locator('[aria-label="Flag of the Dominican Republic"]').count()) > 0);
+const calm = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+await calm.goto(URL);
+check('bubbles stay still with reduced motion', (await calm.locator('.bubble').first().evaluate((e) => getComputedStyle(e).animationName)) === 'none');
+const deskOverflow = await desk.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+check('no horizontal scroll on desktop', !deskOverflow);
+
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);
