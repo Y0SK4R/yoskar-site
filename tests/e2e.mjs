@@ -78,7 +78,7 @@ const tab = await browser.newPage({ viewport: { width: 820, height: 1180 } });
 await tab.goto(URL);
 for (const [label, pg] of [['phone', phone], ['tablet', tab], ['desktop', desk]]) {
   await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(200);
-  check(`${label}: fifteen platform bubbles`, (await pg.locator('.bubble').count()) === 15);
+  check(`${label}: eleven platform bubbles`, (await pg.locator('.bubble').count()) === 11);
   const keep = [];
   for (const sel of ['.hero .role', '.hero .intro', '.hero .actions .btn']) for (const el of await pg.locator(sel).all()) keep.push(await el.boundingBox());
   const front = [];
@@ -86,7 +86,7 @@ for (const [label, pg] of [['phone', phone], ['tablet', tab], ['desktop', desk]]
   const hits = front.filter((f) => keep.some((k) => overlaps(f, k)));
   check(`${label}: front bubbles never cover the role, intro or buttons`, hits.length === 0, JSON.stringify(hits));
 }
-check('platform names available to screen readers', (await desk.locator('.hero [aria-label="Platforms I use"] li').count()) === 15);
+check('platform names available to screen readers', (await desk.locator('.hero [aria-label="Platforms I use"] li').count()) === 11);
 const about = await desk.locator('#about').innerText();
 check('languages listed in About', ['Dutch', 'English', 'Spanish'].every((l) => about.includes(l)));
 check('Dutch flag labelled', (await desk.locator('[aria-label="Flag of the Netherlands"]').count()) > 0);
@@ -190,7 +190,7 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   check('Spanish hero copy', (await pg.locator('.hero').innerText()).includes('Ver mi trabajo'));
   check('Spanish videos copy', (await pg.locator('#videos').innerText()).includes('más de 10 millones de vistas'));
   check('Spanish languages', (await pg.locator('#about').innerText()).includes('Neerlandés'));
-  check('Spanish page has fifteen bubbles', (await pg.locator('.bubble').count()) === 15);
+  check('Spanish page has eleven bubbles', (await pg.locator('.bubble').count()) === 11);
   check('Spanish page links back to English', (await pg.locator('a[hreflang="en"]').first().getAttribute('href')) === '/');
   check('Spanish page declares alternates', (await pg.locator('link[rel="alternate"][hreflang="en"]').count()) === 1);
   const body = await pg.locator('body').innerText();

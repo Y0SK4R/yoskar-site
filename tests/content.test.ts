@@ -82,8 +82,8 @@ describe('content', () => {
     expect(languages.find((l) => l.name.en === 'Spanish')!.flag).toBe('do');
   });
 
-  it('shows exactly the fifteen platforms, each with a logo', () => {
-    expect(platforms.map((p) => p.name)).toEqual(['Claude', 'Vercel', 'GitHub', 'ChatGPT', 'Figma', 'Supabase', 'Windows', 'Android', 'Apple', 'Google', 'Instagram', 'TikTok', 'Gemini', 'DaVinci Resolve', 'Photoshop']);
+  it('shows exactly the eleven platforms, each with a logo', () => {
+    expect(platforms.map((p) => p.name)).toEqual(['Claude', 'Vercel', 'GitHub', 'ChatGPT', 'Android', 'Apple', 'Instagram', 'TikTok', 'Gemini', 'DaVinci Resolve', 'Photoshop']);
     for (const p of platforms) expect(logos[p.logo], p.name).toMatch(/^[Mm]/);
   });
 });
