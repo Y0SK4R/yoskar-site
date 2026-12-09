@@ -46,6 +46,14 @@ const list = platforms.map((p, i) => ({ ...p, i })).filter((p) => p.depth === de
   @media (min-width: 760px) { .bubble { --k: 0.8; } }
   @media (min-width: 1100px) { .bubble { --k: 1; left: var(--x); top: var(--y); } }
 
+  /* physics mode: script positions bubbles by transform from the stage's top-left */
+  :global(.stage.live) .bubbles { pointer-events: none; }
+  :global(.stage.live) .bubble {
+    left: 0 !important; top: 0 !important; animation: none; will-change: transform;
+    pointer-events: auto; cursor: grab; touch-action: none; user-select: none;
+  }
+  :global(.stage.live) .bubble.held { cursor: grabbing; }
+
   @keyframes bob {
     0%, 100% { transform: translate(-50%, -50%); }
     50% { transform: translate(-50%, calc(-50% - 9px)); }

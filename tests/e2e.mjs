@@ -97,6 +97,51 @@ check('bubbles stay still with reduced motion', (await calm.locator('.bubble').f
 const deskOverflow = await desk.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 check('no horizontal scroll on desktop', !deskOverflow);
 
+// --- bubble physics ---
+const centres = (pg) => pg.$$eval('.bubble', (bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }));
+const inside = async (pg) => pg.evaluate(() => {
+  const s = document.querySelector('.stage').getBoundingClientRect();
+  return [...document.querySelectorAll('.bubble')].filter((b) => { const r = b.getBoundingClientRect(); return r.left < s.left - 1 || r.right > s.right + 1 || r.top < s.top - 1 || r.bottom > s.bottom + 1; }).length;
+});
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL); await pg.waitForTimeout(400);
+  const a = await centres(pg); await pg.waitForTimeout(1500); const b = await centres(pg);
+  check('bubbles drift on their own', a.some((p, i) => Math.hypot(p[0] - b[i][0], p[1] - b[i][1]) > 4));
+  // sweep the mouse through the stage
+  const st = await pg.locator('.stage').boundingBox();
+  for (let x = st.x; x < st.x + st.width; x += 40) await pg.mouse.move(x, st.y + st.height / 2, { steps: 2 });
+  // grab the first front bubble and throw it hard toward the bottom-right
+  const fb = await pg.locator('.bubble.front').first().boundingBox();
+  const cx = fb.x + fb.width / 2, cy = fb.y + fb.height / 2;
+  await pg.mouse.move(cx, cy); await pg.mouse.down();
+  await pg.mouse.move(cx + 120, cy + 40, { steps: 6 });
+  const held = await pg.locator('.bubble.front').first().boundingBox();
+  check('a grabbed bubble follows the mouse', Math.hypot(held.x + held.width / 2 - (cx + 120), held.y + held.height / 2 - (cy + 40)) < 30, JSON.stringify(held));
+  await pg.mouse.move(cx + 900, cy + 600, { steps: 3 }); await pg.mouse.up();
+  for (let t = 0; t < 8; t++) { await pg.waitForTimeout(250); }
+  check('bubbles stay inside the invisible barrier', (await inside(pg)) === 0);
+  const keep = [];
+  for (const sel of ['.hero .role', '.hero .intro', '.hero .actions .btn', '.hero .langs']) for (const el of await pg.locator(sel).all()) keep.push(await el.boundingBox());
+  const front = []; for (const el of await pg.locator('.bubble.front').all()) front.push(await el.boundingBox());
+  const hits = front.filter((f) => keep.some((k) => overlaps(f, k)));
+  check('after drifting and throwing, front bubbles still keep off the text', hits.length === 0, JSON.stringify(hits));
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await pg.goto(URL); await pg.waitForTimeout(3000);
+  check('phone: bubbles stay inside the barrier', (await inside(pg)) === 0);
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await pg.goto(URL); await pg.waitForTimeout(300);
+  const a = await centres(pg); await pg.waitForTimeout(1200); const b = await centres(pg);
+  check('reduced motion: bubbles do not move', a.every((p, i) => Math.hypot(p[0] - b[i][0], p[1] - b[i][1]) < 0.5));
+  await pg.close();
+}
+
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);

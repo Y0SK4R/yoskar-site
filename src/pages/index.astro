@@ -137,6 +137,11 @@ const iconLinks = [
   <footer class="wrap foot">
     <p>© {year} {profile.name}</p>
   </footer>
+  <script>
+    import { startBubbles } from '../scripts/bubbles';
+    const stage = document.querySelector<HTMLElement>('.stage');
+    if (stage) startBubbles(stage);
+  </script>
 </body>
 </html>
 
@@ -152,7 +157,7 @@ const iconLinks = [
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 6px 20px -10px rgb(0 0 0 / 0.8);
     position: relative; z-index: 4;
   }
-  .stage { position: relative; width: 100%; padding-block: 34px 30px; isolation: isolate; }
+  .stage { position: relative; width: 100%; padding-block: 44px 40px; isolation: isolate; }
   h1 {
     position: relative; z-index: 1;
     font-size: clamp(5rem, 25vw, 15rem); font-weight: 800; font-stretch: 75%;
@@ -180,7 +185,7 @@ const iconLinks = [
   }
   .icons a:hover { color: var(--sea); border-color: var(--sea); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 24px -6px rgb(45 212 191 / 0.6); }
   .hero + .work { margin-top: 56px; }
-  @media (min-width: 760px) { .hero { padding-top: 110px; gap: 20px; } .stage { padding-block: 40px 36px; } .hero + .work { margin-top: 96px; } }
+  @media (min-width: 760px) { .hero { padding-top: 110px; gap: 20px; } .stage { padding-block: 64px 56px; } .hero + .work { margin-top: 96px; } }
 
   .lang-h { margin-top: 12px; font-size: 1.25rem; }
   .lang-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
