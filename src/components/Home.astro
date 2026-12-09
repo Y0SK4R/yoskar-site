@@ -6,6 +6,7 @@ import Icon from './Icon.astro';
 import Bubbles from './Bubbles.astro';
 import Flag from './Flag.astro';
 import Counter from './Counter.astro';
+import Faq from './Faq.astro';
 import { profile, projects, socials, contact, youtube, languages, platforms } from '../data/content';
 import { ui, fill, home, type Lang } from '../data/i18n';
 
@@ -120,6 +121,8 @@ const iconLinks = [
         {languages.map((l) => <li>{l.flag && <Flag code={l.flag} />}<span>{l.name[lang]}</span></li>)}
       </ul>
     </section>
+
+    <Faq lang={lang} />
 
     <section id="contact" class="wrap contact" aria-labelledby="contact-h">
       <h2 id="contact-h">{t.contactH}</h2>

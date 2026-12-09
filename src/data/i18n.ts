@@ -23,6 +23,7 @@ export const ui = {
     contactP: 'The quickest way to reach me is email. You can also call or message me on WhatsApp.',
     emailMe: 'Email me', whatsappMe: 'Message me on WhatsApp',
     email: 'Email', phone: 'Phone',
+    faqH: 'FAQ', faqP: 'Things people usually ask me before we start.',
   },
   es: {
     skip: 'Ir a mi trabajo',
@@ -45,6 +46,7 @@ export const ui = {
     contactP: 'La forma más rápida de contactarme es por correo. También puedes llamarme o escribirme por WhatsApp.',
     emailMe: 'Escríbeme un correo', whatsappMe: 'Escríbeme por WhatsApp',
     email: 'Correo', phone: 'Teléfono',
+    faqH: 'Preguntas frecuentes', faqP: 'Lo que la gente suele preguntarme antes de empezar.',
   },
 } satisfies Record<Lang, Record<string, string>>;
 

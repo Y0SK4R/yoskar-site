@@ -231,6 +231,44 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   await pg.close();
 }
 
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL); await pg.waitForTimeout(300);
+  const order = await pg.$$eval('main > section', (s) => s.map((x) => x.id));
+  check('FAQ sits between About and Contact', order.indexOf('faq') === order.indexOf('about') + 1 && order.indexOf('contact') === order.indexOf('faq') + 1, order.join(','));
+  check('FAQ has seven questions, all closed', (await pg.locator('#faq details').count()) === 7 && (await pg.locator('#faq details[open]').count()) === 0);
+  const first = pg.locator('#faq summary').first();
+  await first.scrollIntoViewIfNeeded(); await pg.waitForTimeout(600); const y0 = await pg.evaluate(() => scrollY);
+  await first.click(); await pg.waitForTimeout(300);
+  check('clicking a question opens its answer without scrolling the page', (await pg.locator('#faq details').first().getAttribute('open')) !== null && Math.abs((await pg.evaluate(() => scrollY)) - y0) < 2);
+  check('the open answer is visible', await pg.locator('#faq details').first().locator('.a').isVisible());
+  await pg.locator('#faq summary').nth(1).focus(); await pg.keyboard.press('Enter');
+  check('FAQ opens with the keyboard', (await pg.locator('#faq details').nth(1).getAttribute('open')) !== null);
+  const ld = await pg.$eval('#faq script[type="application/ld+json"]', (s) => s.textContent);
+  let parsed = null; try { parsed = JSON.parse(ld); } catch {}
+  check('FAQ JSON-LD parses and lists every question', parsed?.['@type'] === 'FAQPage' && parsed.mainEntity.length === 7 && parsed.mainEntity[0].acceptedAnswer.text.includes("I'll") && parsed.mainEntity[0].acceptedAnswer.text.includes('RD$15,000'));
+  check('page never shows the private minimum price', !(await pg.content()).match(/10,000|10\.000/));
+  check('dock still has four sections and a language switch', (await pg.locator('.dock a').count()) === 5);
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await pg.goto(URL + 'es/'); await pg.waitForTimeout(300);
+  check('Spanish FAQ heading', (await pg.locator('#faq-h').innerText()) === 'Preguntas frecuentes');
+  await pg.$$eval('#faq details', (d) => d.forEach((x) => (x.open = true)));
+  const over = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  check('FAQ: no horizontal scroll on phone with every answer open', !over);
+  const short = await pg.$$eval('#faq summary', (s) => s.filter((x) => x.getBoundingClientRect().height < 44).length);
+  check('FAQ questions are at least 44px tall on phone', short === 0);
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ javaScriptEnabled: false });
+  await pg.goto(URL); await pg.locator('#faq summary').first().click();
+  check('FAQ opens without JavaScript', (await pg.locator('#faq details').first().getAttribute('open')) !== null);
+  await pg.close();
+}
+
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);

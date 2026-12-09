@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { profile, projects, socials, contact, youtube, languages, platforms } from '../src/data/content';
+import { profile, projects, socials, contact, youtube, languages, platforms, faq } from '../src/data/content';
 import { logos } from '../src/data/logos';
 import { ui } from '../src/data/i18n';
 
@@ -85,5 +85,29 @@ describe('content', () => {
   it('shows exactly the eleven platforms, each with a logo', () => {
     expect(platforms.map((p) => p.name)).toEqual(['Claude', 'Vercel', 'GitHub', 'ChatGPT', 'Android', 'Apple', 'Instagram', 'TikTok', 'Gemini', 'DaVinci Resolve', 'Photoshop']);
     for (const p of platforms) expect(logos[p.logo], p.name).toMatch(/^[Mm]/);
+  });
+});
+
+describe('faq', () => {
+  it('has seven questions, each in English and Spanish', () => {
+    expect(faq).toHaveLength(7);
+    for (const f of faq) for (const k of ['q', 'a'] as const) {
+      expect(f[k].en.trim()).toBeTruthy();
+      expect(f[k].es.trim()).toBeTruthy();
+      expect(f[k].es).not.toBe(f[k].en);
+    }
+    for (const f of faq) { expect(f.q.en).toMatch(/\?$/); expect(f.q.es).toMatch(/¿.*\?$/); }
+  });
+  it('shows the public starting price and never the private minimum', () => {
+    expect(faq[0].a.en).toContain('RD$15,000');
+    expect(faq[0].a.es).toContain('RD$15,000');
+    expect(JSON.stringify({ faq, ui })).not.toMatch(/10,000|10\.000|10000/);
+  });
+  it('promises no turnaround time or guarantee', () => {
+    expect(JSON.stringify(faq)).not.toMatch(/\bdays?\b|\bweeks?\b|días|semanas|guarantee|garant/i);
+  });
+  it('names the three languages and WhatsApp', () => {
+    const en = faq.map((f) => f.a.en).join(' ');
+    for (const w of ['Dutch', 'English', 'Spanish', 'WhatsApp']) expect(en).toContain(w);
   });
 });

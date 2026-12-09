@@ -120,6 +120,61 @@ export const languages: Language[] = [
   { name: { en: 'Spanish', es: 'Español' }, flag: 'do' },
 ];
 
+export type Faq = { q: T; a: T };
+
+/** Questions shown in the FAQ section, in this order. The only price on the site is the public starting price. */
+export const faq: Faq[] = [
+  {
+    q: { en: 'How much does a website for my business cost?', es: '¿Cuánto cuesta una página web para mi negocio?' },
+    a: {
+      en: "A custom one-page site starts at RD$15,000. That includes up to four sections, a layout made for your business, a design that works well on phones, a WhatsApp button and two rounds of changes. If you need more, tell me what you have in mind and I'll send you a quote.",
+      es: 'Un sitio de una página hecho a la medida empieza desde RD$15,000. Incluye hasta cuatro secciones, un diseño pensado para tu negocio y para el celular, un botón de WhatsApp y dos rondas de cambios. Si necesitas más, cuéntame lo que tienes en mente y te envío una cotización.',
+    },
+  },
+  {
+    q: { en: 'I already have Instagram. Why would I need a website?', es: 'Ya tengo Instagram. ¿Para qué me serviría una web?' },
+    a: {
+      en: "Instagram is great for showing what you do, but people who search on Google won't find you there, and your information gets lost between posts. A website shows up in search and puts your services, hours, location and WhatsApp in one place. You can link to it from your Instagram too.",
+      es: 'Instagram sirve para mostrar lo que haces, pero quien te busca en Google no te encuentra ahí, y tu información se pierde entre publicaciones. Una web aparece en las búsquedas y reúne tus servicios, horarios, ubicación y WhatsApp en un solo lugar. Y puedes enlazarla desde tu Instagram.',
+    },
+  },
+  {
+    q: { en: 'What do you need from me to get started?', es: '¿Qué necesitas de mí para empezar?' },
+    a: {
+      en: "Your text and photos, the services you offer, your hours, your location and your WhatsApp number. Your logo too, if you have one. Send me what you have and we'll go from there.",
+      es: 'Tus textos y fotos, los servicios que ofreces, tu horario, tu ubicación y tu número de WhatsApp. Tu logo también, si tienes uno. Mándame lo que tengas y partimos de ahí.',
+    },
+  },
+  {
+    q: { en: 'How long does it take to have the website ready?', es: '¿Cuánto tiempo toma tener la web lista?' },
+    a: {
+      en: "It depends on the size of the site and how quickly I get your text and photos. When I send you the quote, I'll also give you a date.",
+      es: 'Depende del tamaño del sitio y de qué tan rápido me lleguen tus textos y fotos. Cuando te envíe la cotización, también te doy una fecha.',
+    },
+  },
+  {
+    q: { en: 'Do I have to pay anything every year?', es: '¿Tengo que pagar algo cada año?' },
+    a: {
+      en: "Your domain name (like yourbusiness.com) renews every year, usually for about US$10 to 20. If you'd like me to take care of the hosting and keep your site online, I also offer a yearly plan. Its price comes with your quote.",
+      es: 'Tu dominio (como tunegocio.com) se renueva cada año, normalmente por unos US$10 a 20. Si quieres que yo me encargue del hospedaje y mantenga tu sitio en línea, también ofrezco un plan anual. Su precio va en tu cotización.',
+    },
+  },
+  {
+    q: { en: 'How do I change my photos, prices or hours later?', es: '¿Cómo cambio mis fotos, precios u horarios después?' },
+    a: {
+      en: "Just send me the change on WhatsApp and I'll update it for you. Small changes, like a new photo, a price or your hours, are free.",
+      es: 'Solo mándame el cambio por WhatsApp y yo lo actualizo. Los cambios pequeños, como una foto nueva, un precio o tu horario, son gratis.',
+    },
+  },
+  {
+    q: { en: 'Which languages can we work in?', es: '¿En qué idiomas podemos trabajar?' },
+    a: {
+      en: 'Dutch, English or Spanish, whichever is easiest for you. I can also make your site in more than one language, like the Castillo Mundo King site in Spanish, English and German.',
+      es: 'En neerlandés, inglés o español, el que te resulte más cómodo. También puedo hacer tu sitio en más de un idioma, como el de Castillo Mundo King, en español, inglés y alemán.',
+    },
+  },
+];
+
 /**
  * Platforms shown as 3D bubbles in the hero.
  * x/y: centre position in % of the hero stage (phone: [x, y] used below 1100px); size in px at desktop; depth: 'front' sits over the name, 'back' behind it.

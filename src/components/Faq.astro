@@ -1,0 +1,50 @@
+---
+// FAQ: native <details> rows, so answers open without JavaScript and with the keyboard.
+// Also emits FAQPage structured data for search engines.
+import { faq } from '../data/content';
+import { ui, type Lang } from '../data/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const json = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q[lang], acceptedAnswer: { '@type': 'Answer', text: f.a[lang] } })),
+}).replace(/</g, '\\u003c');
+---
+<section id="faq" class="wrap faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">{t.faqH}</h2>
+  <p class="measure">{t.faqP}</p>
+  <div class="list">
+    {faq.map((f) => (
+      <details class="q">
+        <summary><span>{f.q[lang]}</span><i class="chev" aria-hidden="true"></i></summary>
+        <div class="a"><p>{f.a[lang]}</p></div>
+      </details>
+    ))}
+  </div>
+  <script type="application/ld+json" set:html={json} />
+</section>
+
+<style>
+  .faq { display: grid; gap: 16px; }
+  .list { margin-top: 8px; border-top: 1px solid var(--line); max-width: 760px; }
+  .q { border-bottom: 1px solid var(--line); }
+  summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    min-height: 56px; padding-block: 14px; font-weight: 600; font-size: 1.05rem; line-height: 1.35;
+    border-radius: 6px; transition: color .2s;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--sea); }
+  summary:focus-visible { outline: 2px solid var(--sea); outline-offset: 4px; }
+  .chev {
+    flex: none; width: 10px; height: 10px; margin-right: 4px; margin-top: -4px;
+    border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg); transition: transform .2s, margin .2s;
+  }
+  .q[open] .chev { transform: rotate(225deg); margin-top: 4px; }
+  .a { color: var(--muted); max-width: 62ch; padding-bottom: 18px; line-height: 1.6; }
+  .a p { margin: 0; }
+  @media (prefers-reduced-motion: reduce) { summary, .chev { transition: none; } }
+</style>
