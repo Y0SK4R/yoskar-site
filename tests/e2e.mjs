@@ -119,6 +119,12 @@ const inside = async (pg) => pg.evaluate(() => {
   const held = await pg.locator('.bubble.front').first().boundingBox();
   check('a grabbed bubble follows the mouse', Math.hypot(held.x + held.width / 2 - (cx + 120), held.y + held.height / 2 - (cy + 40)) < 30, JSON.stringify(held));
   await pg.mouse.move(cx + 900, cy + 600, { steps: 3 }); await pg.mouse.up();
+  let squished = false;
+  for (let t = 0; t < 40 && !squished; t++) {
+    await pg.waitForTimeout(25);
+    squished = await pg.$$eval('.bubble', (bs) => bs.some((b) => { const m = /scale\(([\d.]+), ([\d.]+)\)/.exec(b.style.transform); return m && Math.abs(+m[1] - +m[2]) > 0.06; }));
+  }
+  check('a thrown bubble squishes on impact', squished);
   for (let t = 0; t < 8; t++) { await pg.waitForTimeout(250); }
   check('bubbles stay inside the invisible barrier', (await inside(pg)) === 0);
   const keep = [];

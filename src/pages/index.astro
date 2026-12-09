@@ -158,6 +158,13 @@ const iconLinks = [
     position: relative; z-index: 4;
   }
   .stage { position: relative; width: 100%; padding-block: 44px 40px; isolation: isolate; }
+  /* backlight: a faint halo behind the name, as if lit from behind the page */
+  .stage::before {
+    content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(760px, 110%); aspect-ratio: 2.2;
+    transform: translate(-50%, -54%); pointer-events: none;
+    background: radial-gradient(closest-side, rgb(45 212 191 / 0.20), rgb(126 232 200 / 0.08) 45%, rgb(255 212 71 / 0.04) 70%, transparent);
+    filter: blur(8px);
+  }
   h1 {
     position: relative; z-index: 1;
     font-size: clamp(5rem, 25vw, 15rem); font-weight: 800; font-stretch: 75%;

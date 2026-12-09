@@ -28,19 +28,28 @@ const list = platforms.map((p, i) => ({ ...p, i })).filter((p) => p.depth === de
     width: calc(var(--s) * var(--k) * 1px); aspect-ratio: 1; border-radius: 50%;
     display: grid; place-items: center;
     transform: translate(-50%, -50%);
-    /* sphere: specular highlight, rim light from below, body falloff to a dark terminator */
+    /* sphere: sharp specular hotspot, soft sheen, window reflection low on the far side,
+       rim light wrapping round from a light behind, and body falloff to a dark terminator */
     background:
-      radial-gradient(circle at 32% 24%, rgb(255 255 255 / 0.85) 0, rgb(255 255 255 / 0.25) 12%, transparent 30%),
-      radial-gradient(circle at 70% 112%, rgb(255 255 255 / 0.28), transparent 42%),
-      radial-gradient(circle at 38% 32%, color-mix(in oklab, var(--c), white 22%) 0%, var(--c) 42%, color-mix(in oklab, var(--c), black 62%) 100%);
+      radial-gradient(ellipse 20% 13% at 34% 21%, rgb(255 255 255 / 0.98) 0%, rgb(255 255 255 / 0.6) 45%, transparent 100%),
+      radial-gradient(circle at 33% 25%, rgb(255 255 255 / 0.45) 0, rgb(255 255 255 / 0.12) 22%, transparent 42%),
+      radial-gradient(ellipse 38% 16% at 62% 84%, rgb(255 255 255 / 0.32), transparent 72%),
+      radial-gradient(circle at 50% 50%, transparent 60%, color-mix(in oklab, var(--c), white 55%) 74%, transparent 76%),
+      radial-gradient(circle at 38% 32%, color-mix(in oklab, var(--c), white 26%) 0%, var(--c) 40%, color-mix(in oklab, var(--c), black 66%) 100%);
     box-shadow:
-      inset 0 calc(var(--s) * var(--k) * -0.12px) calc(var(--s) * var(--k) * 0.22px) rgb(0 0 0 / 0.35),
-      inset 0 1px 1px rgb(255 255 255 / 0.35),
+      /* glossy edge */
+      inset 0 0 0 1px rgb(255 255 255 / 0.14),
+      inset 0 1px 1px rgb(255 255 255 / 0.5),
+      /* core shadow on the underside */
+      inset 0 calc(var(--s) * var(--k) * -0.12px) calc(var(--s) * var(--k) * 0.22px) rgb(0 0 0 / 0.38),
+      /* contact shadow */
       0 calc(var(--s) * var(--k) * 0.32px) calc(var(--s) * var(--k) * 0.45px) calc(var(--s) * var(--k) * -0.18px) rgb(0 0 0 / 0.8),
-      0 0 calc(var(--s) * var(--k) * 0.6px) calc(var(--s) * var(--k) * -0.2px) color-mix(in oklab, var(--c), transparent 45%);
+      /* backlight: a soft halo of the bubble's own colour behind it */
+      0 calc(var(--s) * var(--k) * -0.06px) calc(var(--s) * var(--k) * 0.7px) calc(var(--s) * var(--k) * 0.02px) color-mix(in oklab, var(--c), transparent 55%),
+      0 0 calc(var(--s) * var(--k) * 1.6px) calc(var(--s) * var(--k) * 0.1px) color-mix(in oklab, var(--c), transparent 82%);
     animation: bob var(--d) ease-in-out var(--delay) infinite;
   }
-  .bubble svg { width: 46%; height: 46%; fill: var(--ink); filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35)); }
+  .bubble svg { width: 46%; height: 46%; fill: var(--ink); filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35)) drop-shadow(0 -1px 0 rgb(255 255 255 / 0.18)); }
   .bubble.back { filter: blur(1.4px) saturate(0.85) brightness(0.8); opacity: 0.85; }
 
   @media (min-width: 760px) { .bubble { --k: 0.8; } }

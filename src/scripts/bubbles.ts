@@ -4,7 +4,8 @@
 // - The pointer pushes bubbles away; press on a bubble to grab it, release to throw it.
 // - Nothing runs with prefers-reduced-motion: the bubbles keep their static CSS positions.
 
-type Ball = { el: HTMLElement; front: boolean; r: number; x: number; y: number; vx: number; vy: number; m: number; seed: number };
+// sq: current squash (+ flattens along angle `sa`), sqv: its rate of change. A damped spring brings it back to 0.
+type Ball = { el: HTMLElement; front: boolean; r: number; x: number; y: number; vx: number; vy: number; m: number; seed: number; sq: number; sqv: number; sa: number };
 
 const MAX_SPEED = 900;     // px/s, after a throw
 const CRUISE = 26;         // px/s, typical drift speed
@@ -12,6 +13,11 @@ const DAMPING = 0.6;       // fraction of excess speed lost per second
 const RESTITUTION = 0.82;  // bounce energy kept
 const REPEL_RADIUS = 130;  // px around the pointer
 const REPEL_FORCE = 2600;  // px/s² at the pointer
+const SQUISH_K = 420;      // jelly spring stiffness (higher = faster wobble)
+const SQUISH_C = 11;       // jelly damping (lower = more wobbles)
+const SQUISH_PER_SPEED = 1 / 1400; // squash added per px/s of impact speed
+const SQUISH_MAX = 0.26;
+const STRETCH_PER_SPEED = 1 / 4200; // stretch along travel while flying fast
 
 export function startBubbles(stage: HTMLElement) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -43,7 +49,7 @@ export function startBubbles(stage: HTMLElement) {
       el, front: el.classList.contains('front'), r: rad,
       x: r.left - s0.left + rad, y: r.top - s0.top + rad,
       vx: Math.cos(a) * CRUISE, vy: Math.sin(a) * CRUISE,
-      m: rad * rad, seed: i * 1.7,
+      m: rad * rad, seed: i * 1.7, sq: 0, sqv: 0, sa: 0,
     });
   });
   stage.classList.add('live');
@@ -54,11 +60,18 @@ export function startBubbles(stage: HTMLElement) {
     b.y = Math.min(Math.max(b.y, b.r), H - b.r);
   }
 
+  // Kick the jelly spring: flatten along the impact normal (nx, ny) in proportion to impact speed.
+  function squish(b: Ball, speed: number, nx: number, ny: number) {
+    const amount = Math.min(speed * SQUISH_PER_SPEED, SQUISH_MAX);
+    if (amount < 0.01 || amount < b.sq) return;
+    b.sq = amount; b.sqv = 0; b.sa = Math.atan2(ny, nx);
+  }
+
   function walls(b: Ball) {
-    if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * RESTITUTION; }
-    if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * RESTITUTION; }
-    if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy) * RESTITUTION; }
-    if (b.y > H - b.r) { b.y = H - b.r; b.vy = -Math.abs(b.vy) * RESTITUTION; }
+    if (b.x < b.r) { b.x = b.r; squish(b, Math.abs(b.vx), 1, 0); b.vx = Math.abs(b.vx) * RESTITUTION; }
+    if (b.x > W - b.r) { b.x = W - b.r; squish(b, Math.abs(b.vx), 1, 0); b.vx = -Math.abs(b.vx) * RESTITUTION; }
+    if (b.y < b.r) { b.y = b.r; squish(b, Math.abs(b.vy), 0, 1); b.vy = Math.abs(b.vy) * RESTITUTION; }
+    if (b.y > H - b.r) { b.y = H - b.r; squish(b, Math.abs(b.vy), 0, 1); b.vy = -Math.abs(b.vy) * RESTITUTION; }
   }
 
   function pushOutOfRect(b: Ball, o: DOMRect) {
@@ -79,6 +92,7 @@ export function startBubbles(stage: HTMLElement) {
       dx = nx; dy = ny;
     }
     const vn = b.vx * dx + b.vy * dy;
+    if (vn < 0) squish(b, -vn, dx, dy);
     if (vn < 0) { b.vx -= (1 + RESTITUTION) * vn * dx; b.vy -= (1 + RESTITUTION) * vn * dy; }
   }
 
@@ -94,6 +108,7 @@ export function startBubbles(stage: HTMLElement) {
     b.x += nx * overlap * (ib / it); b.y += ny * overlap * (ib / it);
     const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
     if (rv > 0) return;
+    squish(a, -rv, nx, ny); squish(b, -rv, nx, ny);
     const j = (-(1 + RESTITUTION) * rv) / it;
     a.vx -= j * ia * nx; a.vy -= j * ia * ny;
     b.vx += j * ib * nx; b.vy += j * ib * ny;
@@ -130,7 +145,23 @@ export function startBubbles(stage: HTMLElement) {
       for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) if (balls[i].front === balls[j].front) collide(balls[i], balls[j]);
       for (const b of balls) { if (b.front) for (const o of obstacles) pushOutOfRect(b, o); walls(b); }
     }
-    for (const b of balls) b.el.style.transform = `translate3d(${b.x - b.r}px, ${b.y - b.r}px, 0)`;
+    for (const b of balls) {
+      // jelly spring
+      b.sqv += (-SQUISH_K * b.sq - SQUISH_C * b.sqv) * dt;
+      b.sq += b.sqv * dt;
+      if (Math.abs(b.sq) < 0.002 && Math.abs(b.sqv) < 0.02) { b.sq = 0; b.sqv = 0; }
+      // while flying fast, stretch along the direction of travel (negative squash = elongate)
+      const sp = Math.hypot(b.vx, b.vy);
+      const stretch = b === held ? 0 : Math.min(Math.max(sp - 120, 0) * STRETCH_PER_SPEED, 0.14);
+      let amt = b.sq, ang = b.sa;
+      if (stretch > Math.abs(b.sq)) { amt = -stretch; ang = Math.atan2(b.vy, b.vx); }
+      const deg = (ang * 180) / Math.PI;
+      // keep area roughly constant: squash one axis, bulge the other
+      const ax = (1 - amt).toFixed(3), ay = (1 + amt * 0.85).toFixed(3);
+      b.el.style.transform = amt === 0
+        ? `translate3d(${b.x - b.r}px, ${b.y - b.r}px, 0)`
+        : `translate3d(${b.x - b.r}px, ${b.y - b.r}px, 0) rotate(${deg.toFixed(1)}deg) scale(${ax}, ${ay}) rotate(${(-deg).toFixed(1)}deg)`;
+    }
     if (running) raf = requestAnimationFrame(step);
   }
 
