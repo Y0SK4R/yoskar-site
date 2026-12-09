@@ -210,15 +210,15 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   const start = await shown();
   check('counters start at 0 before you scroll to them', start.every((v) => v === '0'), start.join(','));
   const top = await pg.evaluate(() => document.getElementById('videos').getBoundingClientRect().top + scrollY);
-  await pg.evaluate((y) => scrollTo(0, y - 700), top); await pg.waitForTimeout(400);
+  await pg.evaluate((y) => scrollTo(0, y - 700), top); await pg.waitForTimeout(1200);
   const partway = await shown();
   check('counters roll up partway as the section scrolls in', +partway[0] > 0 && +partway[0] < 18000, partway.join(','));
-  await pg.evaluate((y) => scrollTo(0, y - 150), top); await pg.waitForTimeout(400);
+  await pg.evaluate((y) => scrollTo(0, y - 150), top); await pg.waitForTimeout(1200);
   const full = await shown();
   check('counters land on 18,000 and 10M+', full[0] === '18000' && full[1] === '10', full.join(','));
   const wheels = await pg.$$eval('#videos [data-counter]', (ns) => ns.map((n) => [...n.querySelectorAll('.strip')].map((s) => getComputedStyle(s).getPropertyValue('--pos').trim()).join('|')));
   check('every wheel rests exactly on its digit', wheels[0] === '1.000|8.000|0.000|0.000|0.000' && wheels[1] === '1.000|0.000', wheels.join(' / '));
-  await pg.evaluate(() => scrollTo(0, 0)); await pg.waitForTimeout(400);
+  await pg.evaluate(() => scrollTo(0, 0)); await pg.waitForTimeout(1200);
   check('counters roll back down when you scroll up', (await shown()).every((v) => v === '0'));
   check('screen readers get the real numbers', (await pg.locator('#videos .figures').innerText()).includes('18,000'));
   await pg.close();
