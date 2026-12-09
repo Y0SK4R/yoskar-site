@@ -139,6 +139,8 @@ const iconLinks = [
   </footer>
   <script>
     import { startBubbles } from '../scripts/bubbles';
+    import { startSmoothScroll } from '../scripts/smooth-scroll';
+    startSmoothScroll();
     const stage = document.querySelector<HTMLElement>('.stage');
     if (stage) startBubbles(stage);
   </script>

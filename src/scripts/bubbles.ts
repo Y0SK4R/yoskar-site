@@ -12,7 +12,8 @@ const CRUISE = 26;         // px/s, typical drift speed
 const DAMPING = 0.6;       // fraction of excess speed lost per second
 const RESTITUTION = 0.82;  // bounce energy kept
 const REPEL_RADIUS = 130;  // px around the pointer
-const REPEL_FORCE = 2600;  // px/s² at the pointer
+const REPEL_FORCE = 900;   // px/s² at the pointer
+const REPEL_MAX_SPEED = 140; // the pointer alone never pushes a bubble faster than this
 const SQUISH_K = 420;      // jelly spring stiffness (higher = faster wobble)
 const SQUISH_C = 11;       // jelly damping (lower = more wobbles)
 const SQUISH_PER_SPEED = 1 / 1400; // squash added per px/s of impact speed
@@ -133,7 +134,13 @@ export function startBubbles(stage: HTMLElement) {
       if (pointer.inside && !held) {
         const dx = b.x - pointer.x, dy = b.y - pointer.y, d = Math.hypot(dx, dy);
         const reach = REPEL_RADIUS + b.r;
-        if (d > 0 && d < reach) { const f = REPEL_FORCE * (1 - d / reach); b.vx += (dx / d) * f * dt; b.vy += (dy / d) * f * dt; }
+        if (d > 0 && d < reach) {
+          const f = REPEL_FORCE * (1 - d / reach);
+          const nvx = b.vx + (dx / d) * f * dt, nvy = b.vy + (dy / d) * f * dt;
+          const ns = Math.hypot(nvx, nvy), cap = Math.max(REPEL_MAX_SPEED, Math.hypot(b.vx, b.vy));
+          const k = ns > cap ? cap / ns : 1;
+          b.vx = nvx * k; b.vy = nvy * k;
+        }
       }
       // ease back toward cruising speed
       const sp = Math.hypot(b.vx, b.vy);

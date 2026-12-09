@@ -148,6 +148,36 @@ const inside = async (pg) => pg.evaluate(() => {
   await pg.close();
 }
 
+// --- smooth scrolling ---
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL); await pg.waitForTimeout(300);
+  await pg.mouse.move(700, 450);
+  await pg.mouse.wheel(0, 500);
+  await pg.waitForTimeout(60);
+  const early = await pg.evaluate(() => scrollY);
+  await pg.waitForTimeout(1800);
+  const settled = await pg.evaluate(() => scrollY);
+  check('wheel scroll glides instead of jumping', early > 0 && early < settled * 0.8, `early ${early}, settled ${settled}`);
+  check('one wheel step scrolls less than the native 500px', settled > 200 && settled < 450, `settled ${settled}`);
+  await pg.evaluate(() => scrollTo(0, 0)); await pg.waitForTimeout(300);
+  await pg.locator('.dock a[href="#about"]').click();
+  await pg.waitForTimeout(150);
+  const mid = await pg.evaluate(() => document.getElementById('about').getBoundingClientRect().top);
+  await pg.waitForTimeout(2200);
+  const end = await pg.evaluate(() => document.getElementById('about').getBoundingClientRect().top);
+  check('menu link glides to its section', mid > 200 && Math.abs(end - 88) < 12, `mid ${mid}, end ${end}`);
+  check('menu link updates the address bar', (await pg.evaluate(() => location.hash)) === '#about');
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await pg.goto(URL); await pg.waitForTimeout(300);
+  await pg.mouse.move(700, 450); await pg.mouse.wheel(0, 500); await pg.waitForTimeout(400);
+  check('reduced motion: native scrolling', (await pg.evaluate(() => scrollY)) >= 490);
+  await pg.close();
+}
+
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);

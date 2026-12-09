@@ -25,6 +25,8 @@
 @media (min-width: 760px) { :root { --pad: 40px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
+html.js-smooth { scroll-behavior: auto; }
+[tabindex="-1"]:focus { outline: none; }
 html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
