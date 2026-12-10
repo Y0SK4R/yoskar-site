@@ -86,3 +86,20 @@ p { margin: 0; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Staggered 3D drop-in (src/scripts/drop-in.ts adds .in, with a per-batch delay).
+   Elements swing down from above on a top hinge, overshoot a little and settle.
+   fill-mode "backwards" only: once done, the element's own transforms and hovers apply again. */
+.js-drop .drop:not(.in) { opacity: 0; }
+.js-drop .drop.in {
+  transform-origin: 50% 0;
+  animation: drop-in .95s cubic-bezier(.22, .8, .24, 1) var(--drop-delay, 0ms) backwards;
+}
+@keyframes drop-in {
+  0%   { opacity: 0; transform: perspective(700px) translate3d(0, -56px, 0) rotateX(-78deg); }
+  45%  { opacity: 1; }
+  58%  { transform: perspective(700px) translate3d(0, 5px, 0) rotateX(12deg); }
+  80%  { transform: perspective(700px) translate3d(0, -2px, 0) rotateX(-4deg); }
+  100% { opacity: 1; transform: perspective(700px) translate3d(0, 0, 0) rotateX(0); }
+}
+@media (prefers-reduced-motion: reduce) { .js-drop .drop:not(.in) { opacity: 1; } .js-drop .drop.in { animation: none; } }

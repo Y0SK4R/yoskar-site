@@ -7,19 +7,19 @@ const { project: p, lang, featured = false } = Astro.props;
 const t = ui[lang];
 ---
 <article class:list={['project', { featured }]} data-slug={p.slug}>
-  <a class="frame" href={p.live} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+  <a class="frame drop" href={p.live} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
     <span class="bar"><span class="dots"></span><span class="url">{p.live.replace('https://', '')}</span></span>
     <Shot desktop={p.shots.desktop} phone={p.shots.phone} alt={p.alt[lang]} eager={featured} />
   </a>
   <div class="text">
-    {p.label && <p class="tag">{p.label === 'Concept' ? t.concept : p.label}</p>}
-    <h3>{p.title}</h3>
-    <p class="summary">{p.summary[lang]}</p>
-    <dl>
+    {p.label && <p class="tag drop">{p.label === 'Concept' ? t.concept : p.label}</p>}
+    <h3 class="drop">{p.title}</h3>
+    <p class="summary drop">{p.summary[lang]}</p>
+    <dl class="drop">
       <div><dt>{t.whatIDid}</dt><dd>{p.role[lang]}</dd></div>
       <div><dt>{t.builtWith}</dt><dd>{p.tech.join(', ')}</dd></div>
     </dl>
-    <a class:list={['btn', featured ? 'btn-solid' : 'btn-line', 'ext']} href={p.live} target="_blank" rel="noopener">
+    <a class:list={['btn', featured ? 'btn-solid' : 'btn-line', 'ext', 'drop']} href={p.live} target="_blank" rel="noopener">
       {fill(t.visit, { title: p.title })}<span class="sr-only"> {t.newTab}</span>
     </a>
   </div>

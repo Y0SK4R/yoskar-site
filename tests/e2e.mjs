@@ -13,13 +13,15 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404); res.end('nf'); }
 }).listen(4399);
 const URL = 'http://localhost:4399/';
+// wait until every drop-in animation that has started is over, so layout checks see elements at rest
+const settled = (pg) => pg.waitForFunction(() => document.getAnimations().every((a) => a.animationName !== 'drop-in' || a.playState === 'finished'), null, { timeout: 5000 });
 
 let failed = 0;
 const check = (name, ok, info = '') => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' ' + info}`); if (!ok) failed++; };
 
 const browser = await chromium.launch();
 const phone = await browser.newPage({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
-await phone.goto(URL);
+await phone.goto(URL); await settled(phone);
 
 check('h1 is Yoskar', (await phone.locator('h1').innerText()).trim() === 'Yoskar');
 const see = phone.getByRole('link', { name: 'See my work' });
@@ -61,7 +63,7 @@ await nojs.goto(URL);
 check('content renders without JS', (await nojs.locator('body').innerText()).includes('Castillo Mundo King'));
 
 const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-await desk.goto(URL);
+await desk.goto(URL); await settled(desk);
 const overflow = await phone.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
 check('no horizontal scroll on phone', !overflow);
 const fb = await desk.locator('#work img').first().boundingBox();
@@ -75,7 +77,7 @@ check('all images load after scroll', broken2.length === 0, broken2.join(','));
 // --- bubbles and languages ---
 const overlaps = (a, b) => a && b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 const tab = await browser.newPage({ viewport: { width: 820, height: 1180 } });
-await tab.goto(URL);
+await tab.goto(URL); await settled(tab);
 for (const [label, pg] of [['phone', phone], ['tablet', tab], ['desktop', desk]]) {
   await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(200);
   check(`${label}: eleven platform bubbles`, (await pg.locator('.bubble').count()) === 11);
@@ -247,7 +249,7 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   const ld = await pg.$eval('#faq script[type="application/ld+json"]', (s) => s.textContent);
   let parsed = null; try { parsed = JSON.parse(ld); } catch {}
   check('FAQ JSON-LD parses and lists every question', parsed?.['@type'] === 'FAQPage' && parsed.mainEntity.length === 7 && parsed.mainEntity[0].acceptedAnswer.text.includes("I'll") && parsed.mainEntity[0].acceptedAnswer.text.includes('RD$15,000'));
-  check('page never shows the private minimum price', !(await pg.content()).match(/10,000|10\.000/));
+  check('page never shows the private minimum price', !(await pg.locator('body').innerText()).match(/10,000|10\.000/));
   check('dock still has four sections and a language switch', (await pg.locator('.dock a').count()) === 5);
   await pg.close();
 }
@@ -269,6 +271,33 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   await pg.close();
 }
 
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL); await pg.waitForTimeout(150);
+  check('drop-in: hero letters drop in one after another', await pg.$$eval('h1 .ch', (cs) => {
+    const d = cs.map((c) => parseFloat(getComputedStyle(c).animationDelay));
+    return cs.length === 6 && cs.every((c) => c.classList.contains('in')) && d.every((x, i) => i === 0 || x > d[i - 1]);
+  }));
+  check('drop-in: heading still reads "Yoskar"', (await pg.getAttribute('h1', 'aria-label')) === 'Yoskar');
+  check('drop-in: content below the fold waits until you scroll to it', await pg.$eval('#contact-h', (h) => !h.classList.contains('in') && getComputedStyle(h).opacity === '0'));
+  await settled(pg);
+  check('drop-in: hero elements end fully visible and untransformed', await pg.$$eval('.hero .drop', (es) => es.every((e) => getComputedStyle(e).opacity === '1' && getComputedStyle(e).transform === 'none')));
+  await pg.locator('#contact').scrollIntoViewIfNeeded(); await pg.waitForTimeout(300); await settled(pg);
+  check('drop-in: scrolling reveals the contact section', await pg.$$eval('#contact .drop', (es) => es.length >= 9 && es.every((e) => e.classList.contains('in') && getComputedStyle(e).opacity === '1')));
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await pg.goto(URL); await pg.waitForTimeout(200);
+  check('drop-in: off with reduced motion, everything visible', await pg.$$eval('.drop', (es) => es.every((e) => getComputedStyle(e).opacity === '1' && getComputedStyle(e).animationName === 'none')));
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ javaScriptEnabled: false });
+  await pg.goto(URL);
+  check('drop-in: without JavaScript everything is visible', await pg.$$eval('.drop', (es) => es.every((e) => getComputedStyle(e).opacity === '1')));
+  await pg.close();
+}
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);

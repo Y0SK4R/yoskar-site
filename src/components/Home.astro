@@ -48,6 +48,14 @@ const iconLinks = [
   <meta property="og:description" content={description} />
   <meta property="og:image" content={`${profile.siteUrl}/og.png`} />
   <meta name="twitter:card" content="summary_large_image" />
+  <script is:inline>
+    // Drop-in animation: hide .drop elements until src/scripts/drop-in.ts reveals them.
+    // Skipped with reduced motion; if the script never starts, everything shows after 2.5s.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const h = document.documentElement; h.classList.add('js-drop');
+      setTimeout(() => { if (!h.classList.contains('drop-ready')) h.classList.remove('js-drop'); }, 2500);
+    }
+  </script>
 </head>
 <body>
   <a class="skip" href="#work">{t.skip}</a>
@@ -57,21 +65,21 @@ const iconLinks = [
     <header class="hero wrap" id="top">
       <div class="stage">
         <Bubbles depth="back" />
-        <h1>{profile.name}</h1>
-        <p class="role">{profile.role[lang]}</p>
+        <h1 aria-label={profile.name}><span class="word" aria-hidden="true">{[...profile.name].map((c) => <span class="ch drop">{c}</span>)}</span></h1>
+        <p class="role drop">{profile.role[lang]}</p>
         <Bubbles depth="front" />
       </div>
       <ul class="sr-only" aria-label={t.platforms}>
         {platforms.map((p) => <li>{p.name}</li>)}
       </ul>
-      <p class="intro measure">{profile.intro[lang]}</p>
+      <p class="intro measure drop">{profile.intro[lang]}</p>
       <div class="actions">
-        <a class="btn btn-solid" href="#work">{t.seeWork}</a>
-        <a class="btn btn-line" href="#contact">{t.getInTouch}</a>
+        <a class="btn btn-solid drop" href="#work">{t.seeWork}</a>
+        <a class="btn btn-line drop" href="#contact">{t.getInTouch}</a>
       </div>
       <ul class="icons">
         {iconLinks.map((i) => (
-          <li><a href={i.url} target="_blank" rel="noopener" aria-label={`${i.label} ${t.newTab}`}><Icon name={i.name} /></a></li>
+          <li class="drop"><a href={i.url} target="_blank" rel="noopener" aria-label={`${i.label} ${t.newTab}`}><Icon name={i.name} /></a></li>
         ))}
       </ul>
     </header>
@@ -85,8 +93,8 @@ const iconLinks = [
         </div>
       )}
       <div class="github">
-        <p>{t.moreCode}</p>
-        <a class="btn btn-line ext" href={socials.github.url} target="_blank" rel="noopener">
+        <p class="drop">{t.moreCode}</p>
+        <a class="btn btn-line ext drop" href={socials.github.url} target="_blank" rel="noopener">
           {t.seeGithub}<span class="sr-only"> {t.profile}, {socials.github.label} {t.newTab}</span>
         </a>
       </div>
@@ -95,15 +103,15 @@ const iconLinks = [
     <section id="videos" class="videos" aria-labelledby="videos-h">
       <div class="videos-in">
         <div>
-          <h2 id="videos-h">{t.videosH}</h2>
-          <p class="measure">{fill(t.videosP, { channel: youtube.name })}</p>
+          <h2 id="videos-h" class="drop">{t.videosH}</h2>
+          <p class="measure drop">{fill(t.videosP, { channel: youtube.name })}</p>
         </div>
         <figure class="figures" aria-label={fill(t.youtubeChannel, { channel: youtube.name })}>
-          <div><Counter value={18000} text="18,000" /><span class="l">{t.subscribers}</span></div>
-          <div><Counter value={10} text="10" suffix="M+" /><span class="l">{t.views}</span></div>
-          <figcaption>YouTube, {youtube.name}</figcaption>
+          <div class="drop"><Counter value={18000} text="18,000" /><span class="l">{t.subscribers}</span></div>
+          <div class="drop"><Counter value={10} text="10" suffix="M+" /><span class="l">{t.views}</span></div>
+          <figcaption class="drop">YouTube, {youtube.name}</figcaption>
         </figure>
-        <p class="still">
+        <p class="still drop">
           {t.stillFind}{' '}
           <a class="ext" href={socials.tiktok.url} target="_blank" rel="noopener">TikTok, {socials.tiktok.label}<span class="sr-only"> {t.newTab}</span></a>{' '}
           {t.and}{' '}
@@ -112,42 +120,44 @@ const iconLinks = [
     </section>
 
     <section id="about" class="wrap about" aria-labelledby="about-h">
-      <h2 id="about-h">{t.aboutH}</h2>
+      <h2 id="about-h" class="drop">{t.aboutH}</h2>
       <div class="measure">
-        {profile.about[lang].map((para) => <p>{para}</p>)}
+        {profile.about[lang].map((para) => <p class="drop">{para}</p>)}
       </div>
-      <h3 class="lang-h">{t.langsH}</h3>
+      <h3 class="lang-h drop">{t.langsH}</h3>
       <ul class="lang-list">
-        {languages.map((l) => <li>{l.flag && <Flag code={l.flag} />}<span>{l.name[lang]}</span></li>)}
+        {languages.map((l) => <li class="drop">{l.flag && <Flag code={l.flag} />}<span>{l.name[lang]}</span></li>)}
       </ul>
     </section>
 
     <Faq lang={lang} />
 
     <section id="contact" class="wrap contact" aria-labelledby="contact-h">
-      <h2 id="contact-h">{t.contactH}</h2>
-      <p class="measure">{t.contactP}</p>
+      <h2 id="contact-h" class="drop">{t.contactH}</h2>
+      <p class="measure drop">{t.contactP}</p>
       <div class="actions">
-        <a class="btn btn-solid" href={contact.email.url}>{t.emailMe}</a>
-        <a class="btn btn-line ext" href={contact.whatsapp.url} target="_blank" rel="noopener">{t.whatsappMe}<span class="sr-only"> {t.newTab}</span></a>
+        <a class="btn btn-solid drop" href={contact.email.url}>{t.emailMe}</a>
+        <a class="btn btn-line ext drop" href={contact.whatsapp.url} target="_blank" rel="noopener">{t.whatsappMe}<span class="sr-only"> {t.newTab}</span></a>
       </div>
       <ul class="details">
-        <li><span>{t.email}</span> <a href={contact.email.url}>{contact.email.label}</a></li>
-        <li><span>{t.phone}</span> <a href={contact.phone.url}>{contact.phone.label}</a></li>
-        <li><span>Instagram</span> <a class="ext" href={socials.instagram.url} target="_blank" rel="noopener">{socials.instagram.label}<span class="sr-only"> {t.newTab}</span></a></li>
-        <li><span>TikTok</span> <a class="ext" href={socials.tiktok.url} target="_blank" rel="noopener">{socials.tiktok.label}<span class="sr-only"> {t.newTab}</span></a></li>
-        <li><span>GitHub</span> <a class="ext" href={socials.github.url} target="_blank" rel="noopener">{socials.github.label}<span class="sr-only"> {t.newTab}</span></a></li>
+        <li class="drop"><span>{t.email}</span> <a href={contact.email.url}>{contact.email.label}</a></li>
+        <li class="drop"><span>{t.phone}</span> <a href={contact.phone.url}>{contact.phone.label}</a></li>
+        <li class="drop"><span>Instagram</span> <a class="ext" href={socials.instagram.url} target="_blank" rel="noopener">{socials.instagram.label}<span class="sr-only"> {t.newTab}</span></a></li>
+        <li class="drop"><span>TikTok</span> <a class="ext" href={socials.tiktok.url} target="_blank" rel="noopener">{socials.tiktok.label}<span class="sr-only"> {t.newTab}</span></a></li>
+        <li class="drop"><span>GitHub</span> <a class="ext" href={socials.github.url} target="_blank" rel="noopener">{socials.github.label}<span class="sr-only"> {t.newTab}</span></a></li>
       </ul>
     </section>
   </main>
 
   <footer class="wrap foot">
-    <p>© {year} {profile.name}</p>
+    <p class="drop">© {year} {profile.name}</p>
   </footer>
   <script>
     import { startBubbles } from '../scripts/bubbles';
     import { startSmoothScroll } from '../scripts/smooth-scroll';
     import { startCounters } from '../scripts/counters';
+    import { startDropIn } from '../scripts/drop-in';
+    startDropIn();
     startSmoothScroll();
     startCounters();
     const stage = document.querySelector<HTMLElement>('.stage');
@@ -175,9 +185,15 @@ const iconLinks = [
     font-size: clamp(5rem, 25vw, 15rem); font-weight: 800; font-stretch: 75%;
     line-height: .8; letter-spacing: -0.035em;
     /* top-lit letterforms with a soft cast shadow */
+    color: transparent;
+    filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.35)) drop-shadow(0 24px 40px rgb(0 0 0 / 0.55));
+  }
+  /* each letter carries the top-lit gradient itself, so it can drop in on its own;
+     the padding keeps glyph tops and tails inside the painted area despite the tight line-height */
+  .ch {
+    display: inline-block; padding: .12em 0; margin: -.12em 0;
     background: linear-gradient(180deg, #ffffff 35%, #b7cbd1 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.35)) drop-shadow(0 24px 40px rgb(0 0 0 / 0.55));
   }
   .role {
     position: relative; z-index: 1; margin: 14px auto 0; width: fit-content;
@@ -186,7 +202,7 @@ const iconLinks = [
     background: linear-gradient(90deg, var(--sea) 0%, #7ee8c8 45%, var(--sun) 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  @media (forced-colors: active) { h1, .role { color: CanvasText; background: none; filter: none; } }
+  @media (forced-colors: active) { h1, .ch, .role { color: CanvasText; background: none; filter: none; } }
   .intro { color: var(--ink); max-width: 46ch; position: relative; z-index: 4; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; position: relative; z-index: 4; }
   .icons { list-style: none; margin: 6px 0 0; padding: 0; display: flex; gap: 10px; position: relative; z-index: 4; }

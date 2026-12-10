@@ -35,9 +35,12 @@ export function startBubbles(stage: HTMLElement) {
     W = s.width; H = s.height;
     // pad by the most a squished bubble can bulge sideways, so the bulge never reaches the text
     const bulge = 6 + Math.max(0, ...balls.map((b) => b.r)) * SQUISH_MAX;
+    // layout box (offset*), not getBoundingClientRect: it ignores the drop-in transform,
+    // so the obstacle is in its resting place even while the line is still swinging in
     obstacles = [...stage.querySelectorAll<HTMLElement>('.role')].map((el) => {
-      const r = el.getBoundingClientRect();
-      return new DOMRect(r.left - s.left - bulge, r.top - s.top - bulge, r.width + bulge * 2, r.height + bulge * 2);
+      let x = 0, y = 0;
+      for (let n: HTMLElement | null = el; n && n !== stage; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; }
+      return new DOMRect(x - bulge, y - bulge, el.offsetWidth + bulge * 2, el.offsetHeight + bulge * 2);
     });
     return s;
   };

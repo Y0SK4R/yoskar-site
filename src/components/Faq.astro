@@ -13,11 +13,11 @@ const json = JSON.stringify({
 }).replace(/</g, '\\u003c');
 ---
 <section id="faq" class="wrap faq" aria-labelledby="faq-h">
-  <h2 id="faq-h">{t.faqH}</h2>
-  <p class="measure">{t.faqP}</p>
+  <h2 id="faq-h" class="drop">{t.faqH}</h2>
+  <p class="measure drop">{t.faqP}</p>
   <div class="list">
     {faq.map((f) => (
-      <details class="q">
+      <details class="q drop">
         <summary><span>{f.q[lang]}</span><i class="chev" aria-hidden="true"></i></summary>
         <div class="a"><p>{f.a[lang]}</p></div>
       </details>
