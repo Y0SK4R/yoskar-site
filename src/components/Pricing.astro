@@ -56,7 +56,7 @@ const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price
     // then from the old amount to the new one whenever the selection changes
     const odoEl = form.querySelector<HTMLElement>('.odo')!;
     const first = Number(form.querySelector<HTMLInputElement>('input[name="pkg"]:checked')!.dataset.price);
-    // fixed width (5 wheels: every total is at least RD$17,899), so the number never grows wider mid-roll
+    // fixed width (5 wheels: every total is at least RD$17,999), so the number never grows wider mid-roll
     const pad = (n: number) => 'RD$' + String(Math.max(0, n)).padStart(5, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     const odo = createOdometer(odoEl, pad, calm ? first : 0);
     let seen = calm;

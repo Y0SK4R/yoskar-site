@@ -160,7 +160,7 @@ export const skills: Skill[] = [
 export type Package = { id: 'starter' | 'business' | 'pro'; name: T; price: number; renew: number; items: Record<Lang, string[]> };
 export const packages: Package[] = [
   {
-    id: 'starter', name: { en: 'Starter', es: 'Inicial' }, price: 17899, renew: 6000,
+    id: 'starter', name: { en: 'Starter', es: 'Inicial' }, price: 17999, renew: 6000,
     items: {
       en: ['One page, up to 4 sections', 'Layout made for your business', 'Designed for phones first', 'WhatsApp button', '2 rounds of changes'],
       es: ['Una página, hasta 4 secciones', 'Diseño hecho para tu negocio', 'Pensado primero para el celular', 'Botón de WhatsApp', '2 rondas de cambios'],
@@ -217,8 +217,8 @@ export const faq: Faq[] = [
   {
     q: { en: 'How much does a website for my business cost?', es: '¿Cuánto cuesta una página web para mi negocio?' },
     a: {
-      en: "A custom one-page site starts at RD$17,899, and that includes the first year of hosting and small changes. You get up to four sections, a layout made for your business, a design that works well on phones, a WhatsApp button and two rounds of changes. Bigger sites and extras are in the price calculator above. I'll send you the final price with your quote.",
-      es: 'Un sitio de una página hecho a la medida empieza desde RD$17,899, e incluye el primer año de hospedaje y cambios pequeños. Tienes hasta cuatro secciones, un diseño pensado para tu negocio y para el celular, un botón de WhatsApp y dos rondas de cambios. Los sitios más grandes y los extras están en la calculadora de precios de arriba. El precio final te lo envío con tu cotización.',
+      en: "A custom one-page site starts at RD$17,999, and that includes the first year of hosting and small changes. You get up to four sections, a layout made for your business, a design that works well on phones, a WhatsApp button and two rounds of changes. Bigger sites and extras are in the price calculator above. I'll send you the final price with your quote.",
+      es: 'Un sitio de una página hecho a la medida empieza desde RD$17,999, e incluye el primer año de hospedaje y cambios pequeños. Tienes hasta cuatro secciones, un diseño pensado para tu negocio y para el celular, un botón de WhatsApp y dos rondas de cambios. Los sitios más grandes y los extras están en la calculadora de precios de arriba. El precio final te lo envío con tu cotización.',
     },
   },
   {
