@@ -1,0 +1,11 @@
+{
+  "title": "Ambient drifting light",
+  "category": "Animation",
+  "tags": [
+    "animation",
+    "web",
+    "css",
+    "typescript"
+  ],
+  "prompt": "Create an ambient background light effect: soft coloured glows that slowly drift and breathe behind content.\n\n- 2–3 absolutely positioned circles (pointer-events none, aria-hidden), each a radial-gradient fading to transparent. Don't use filter: blur.\n- Two alternating animations per glow, each 18–26s with different durations so they never sync: drift (translate a few vw/vh plus slight scale) and breathe (opacity ~.3 → ~.6).\n- Pause the animations with an IntersectionObserver while off-screen.\n- On small screens, make them dimmer and use fewer glows. With reduced motion, static."
+}

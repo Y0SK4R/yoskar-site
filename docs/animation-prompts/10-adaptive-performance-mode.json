@@ -1,0 +1,11 @@
+{
+  "title": "Adaptive performance mode",
+  "category": "Animation",
+  "tags": [
+    "animation",
+    "web",
+    "css",
+    "typescript"
+  ],
+  "prompt": "Keep an animation-heavy page smooth on slow devices and in power-saving mode, without removing features.\n\n- Put filters (blur, drop-shadow) on inner children rather than on elements that move every frame. Replace large blur layers with gradients. No permanent will-change.\n- Pause off-screen CSS animations with IntersectionObserver.\n- Frame-rate check: shortly after load, sample ~90 rAF intervals (ignore time while the tab is hidden). If over 30% take longer than 25ms (under ~40fps), add html.lite. Support ?lite to force it.\n- Under html.lite, swap the costliest effects for cheap look-alikes: solid backgrounds instead of backdrop blur, no decorative blur, paused ambient animations.\n- Measure with Playwright: emulate a 4–6× CPU slowdown with Emulation.setCPUThrottlingRate, record rAF frame times, and compare before and after."
+}

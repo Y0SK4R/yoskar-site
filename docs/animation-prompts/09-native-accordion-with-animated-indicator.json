@@ -1,0 +1,11 @@
+{
+  "title": "Native accordion with animated indicator",
+  "category": "Animation",
+  "tags": [
+    "animation",
+    "web",
+    "css",
+    "typescript"
+  ],
+  "prompt": "Create an accessible accordion using native <details>/<summary> (works without JS and with the keyboard).\n\n- Hide the default marker, and draw an indicator (e.g. a chevron made from a rotated border) that rotates when open.\n- On hover, the label changes to the accent colour, and the indicator nudges toward the direction it will move, with a springy curve.\n- Visible focus ring on the summary."
+}
