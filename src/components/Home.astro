@@ -243,7 +243,9 @@ const iconLinks = [
   @media (min-width: 900px) { .videos-in { grid-template-columns: 1.1fr 1fr; align-items: end; column-gap: 64px; } .still { grid-column: 1 / -1; } }
   .figures { margin: 0; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px 40px; }
   .figures div { display: grid; }
-  :global(.n) { font-family: var(--display); font-weight: 800; font-stretch: 75%; font-size: clamp(3.5rem, 13vw, 6.5rem); line-height: 1; color: var(--sun); text-shadow: 0 2px 0 rgb(120 90 0 / 0.5), 0 14px 40px rgb(255 212 71 / 0.25); }
+  :global(.n) { font-family: var(--display); font-weight: 800; font-stretch: 75%; font-size: clamp(3.5rem, 13vw, 6.5rem); line-height: 1; color: var(--sun);
+    /* crisp cast shadow like the name, no glow: the glow blurred the digit edges */
+    filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.4)) drop-shadow(0 12px 18px rgb(0 0 0 / 0.5)); }
   .l { font-size: 1rem; color: var(--muted); }
   .figures figcaption { grid-column: 1 / -1; margin-top: 10px; font-size: .9375rem; color: var(--muted); }
   .videos a { color: var(--ink); }

@@ -20,10 +20,17 @@ const parts = chars.map((c) => (/\d/.test(c) ? { digit: true, place: --place } :
 
 <style>
   .odo { display: inline-flex; align-items: flex-start; }
-  .wheel { display: inline-block; height: 1em; overflow: hidden; position: relative; font-variant-numeric: tabular-nums;
-    /* soft fade at the top and bottom edges so digits roll in like a drum */
-    -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
-    mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+  /* the wheel window is a little taller than a digit, and the drum fade lives only in that extra
+     margin, so a digit at rest is fully sharp; the negative margin keeps the line height unchanged */
+  .wheel { display: inline-block; height: 1em; padding-block: .1em; margin-block: -.1em; overflow: hidden; position: relative; font-variant-numeric: tabular-nums;
+    -webkit-mask-image: linear-gradient(transparent, #000 .1em, #000 calc(100% - .1em), transparent);
+    mask-image: linear-gradient(transparent, #000 .1em, #000 calc(100% - .1em), transparent); }
+  /* top-lit gold, like the shading on the name, instead of one flat bright yellow */
+  .strip span, .sep {
+    background: linear-gradient(180deg, #fff1b8 0%, #ffd447 42%, #e9a91c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  @media (forced-colors: active) { .strip span, .sep { color: CanvasText; background: none; } }
   .strip { display: flex; flex-direction: column; will-change: transform;
     /* final digit position set from the server render; the script takes over */
     transform: translateY(calc(var(--pos, 0) * -1em)); }
