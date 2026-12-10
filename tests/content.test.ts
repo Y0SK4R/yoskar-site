@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { profile, projects, socials, contact, youtube, languages, platforms, faq } from '../src/data/content';
+import { profile, projects, socials, contact, youtube, languages, platforms, faq, packages, addons, rd } from '../src/data/content';
 import { logos } from '../src/data/logos';
 import { ui } from '../src/data/i18n';
 
@@ -99,8 +99,8 @@ describe('faq', () => {
     for (const f of faq) { expect(f.q.en).toMatch(/\?$/); expect(f.q.es).toMatch(/¿.*\?$/); }
   });
   it('shows the public starting price and never the private minimum', () => {
-    expect(faq[0].a.en).toContain('RD$15,000');
-    expect(faq[0].a.es).toContain('RD$15,000');
+    expect(faq[0].a.en).toContain('RD$18,000');
+    expect(faq[0].a.es).toContain('RD$18,000');
     expect(JSON.stringify({ faq, ui })).not.toMatch(/10,000|10\.000|10000/);
   });
   it('promises no turnaround time or guarantee', () => {
@@ -109,5 +109,28 @@ describe('faq', () => {
   it('names the three languages and WhatsApp', () => {
     const en = faq.map((f) => f.a.en).join(' ');
     for (const w of ['Dutch', 'English', 'Spanish', 'WhatsApp']) expect(en).toContain(w);
+  });
+});
+
+describe('pricing', () => {
+  it('uses the Option C package prices', () => {
+    expect(packages.map((p) => [p.id, p.price, p.renew])).toEqual([['starter', 18000, 6000], ['business', 28000, 6000], ['pro', 43000, 8000]]);
+  });
+  it('has the seven add-ons with the exact Spanish labels and prices', () => {
+    expect(addons.map((a) => [a.name.es, a.price, !!a.from])).toEqual([
+      ['Ayudar al cliente a elegir', 5000, false],
+      ['Ofrecer un cotizador interactivo', 6000, false],
+      ['Aceptar pagos en línea', 3000, false],
+      ['Captar suscriptores por correo', 2500, false],
+      ['Conectar mi web con otra herramienta', 4000, true],
+      ['Migrar mi contenido actual', 3000, false],
+      ['Medir clics y solicitudes', 3500, false],
+    ]);
+    for (const a of addons) { expect(a.name.en).not.toBe(a.name.es); expect(a.detail.en).not.toBe(a.detail.es); }
+    expect(new Set(addons.map((a) => a.id)).size).toBe(addons.length);
+  });
+  it('formats RD$ prices', () => { expect(rd(18000)).toBe('RD$18,000'); expect(rd(2500)).toBe('RD$2,500'); });
+  it('never lists the private minimum', () => {
+    expect([...packages.map((p) => p.price), ...addons.map((a) => a.price)]).not.toContain(10000);
   });
 });

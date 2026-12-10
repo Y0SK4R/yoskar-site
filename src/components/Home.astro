@@ -7,6 +7,7 @@ import Bubbles from './Bubbles.astro';
 import Flag from './Flag.astro';
 import Counter from './Counter.astro';
 import Faq from './Faq.astro';
+import Pricing from './Pricing.astro';
 import { profile, projects, socials, contact, youtube, languages, platforms } from '../data/content';
 import { ui, fill, home, type Lang } from '../data/i18n';
 
@@ -129,6 +130,8 @@ const iconLinks = [
         {languages.map((l) => <li class="drop">{l.flag && <Flag code={l.flag} />}<span>{l.name[lang]}</span></li>)}
       </ul>
     </section>
+
+    <Pricing lang={lang} />
 
     <Faq lang={lang} />
 

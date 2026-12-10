@@ -1,5 +1,7 @@
 # Pricing options
 
+> **Decided 2026-12-10: Option C**, with the seven add-ons in `src/data/content.ts` (`packages`, `addons`). The live calculator is the source of truth; the add-on list further down is the earlier proposal.
+
 These are proposals to choose from, not decided prices. They build on what's already set:
 
 - **RD$10,000:** private minimum. One short page in one language. The owner gives the text and photos. Includes their services, hours, location and WhatsApp, with one round of revisions.

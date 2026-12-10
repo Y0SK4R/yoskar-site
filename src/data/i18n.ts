@@ -24,6 +24,11 @@ export const ui = {
     emailMe: 'Email me', whatsappMe: 'Message me on WhatsApp',
     email: 'Email', phone: 'Phone',
     faqH: 'FAQ', faqP: 'Things people usually ask me before we start.',
+    priceH: 'Pricing', priceP: 'Pick a package, add what you need, and see an estimate. Every package includes the first year of hosting and small changes.',
+    pkgLegend: 'Package', addonsLegend: 'Add-ons (optional)', from: 'from', renewNote: 'From year two: {price} a year, optional.',
+    total: 'Estimated total', totalNote: 'An estimate, not a final price. I confirm the final price in your quote. The domain is billed separately.',
+    askQuote: 'Ask for a quote on WhatsApp', quoteMsg: 'Hi Yoskar, I would like a quote.', quotePkg: 'Package', quoteAddons: 'Add-ons', quoteTotal: 'Estimate',
+    included: 'Included',
   },
   es: {
     skip: 'Ir a mi trabajo',
@@ -47,6 +52,11 @@ export const ui = {
     emailMe: 'Escríbeme un correo', whatsappMe: 'Escríbeme por WhatsApp',
     email: 'Correo', phone: 'Teléfono',
     faqH: 'Preguntas frecuentes', faqP: 'Lo que la gente suele preguntarme antes de empezar.',
+    priceH: 'Precios', priceP: 'Elige un paquete, agrega lo que necesites y mira un estimado. Todos los paquetes incluyen el primer año de hospedaje y cambios pequeños.',
+    pkgLegend: 'Paquete', addonsLegend: 'Extras (opcionales)', from: 'desde', renewNote: 'Desde el segundo año: {price} al año, opcional.',
+    total: 'Total estimado', totalNote: 'Es un estimado, no un precio final. Te confirmo el precio final en tu cotización. El dominio se cobra aparte.',
+    askQuote: 'Pedir cotización por WhatsApp', quoteMsg: 'Hola Yoskar, me gustaría una cotización.', quotePkg: 'Paquete', quoteAddons: 'Extras', quoteTotal: 'Estimado',
+    included: 'Incluye',
   },
 } satisfies Record<Lang, Record<string, string>>;
 

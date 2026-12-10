@@ -237,7 +237,7 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await pg.goto(URL); await pg.waitForTimeout(300);
   const order = await pg.$$eval('main > section', (s) => s.map((x) => x.id));
-  check('FAQ sits between About and Contact', order.indexOf('faq') === order.indexOf('about') + 1 && order.indexOf('contact') === order.indexOf('faq') + 1, order.join(','));
+  check('Pricing then FAQ sit between About and Contact', order.indexOf('pricing') === order.indexOf('about') + 1 && order.indexOf('faq') === order.indexOf('pricing') + 1 && order.indexOf('contact') === order.indexOf('faq') + 1, order.join(','));
   check('FAQ has seven questions, all closed', (await pg.locator('#faq details').count()) === 7 && (await pg.locator('#faq details[open]').count()) === 0);
   const first = pg.locator('#faq summary').first();
   await first.scrollIntoViewIfNeeded(); await pg.waitForTimeout(600); const y0 = await pg.evaluate(() => scrollY);
@@ -248,7 +248,7 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   check('FAQ opens with the keyboard', (await pg.locator('#faq details').nth(1).getAttribute('open')) !== null);
   const ld = await pg.$eval('#faq script[type="application/ld+json"]', (s) => s.textContent);
   let parsed = null; try { parsed = JSON.parse(ld); } catch {}
-  check('FAQ JSON-LD parses and lists every question', parsed?.['@type'] === 'FAQPage' && parsed.mainEntity.length === 7 && parsed.mainEntity[0].acceptedAnswer.text.includes("I'll") && parsed.mainEntity[0].acceptedAnswer.text.includes('RD$15,000'));
+  check('FAQ JSON-LD parses and lists every question', parsed?.['@type'] === 'FAQPage' && parsed.mainEntity.length === 7 && parsed.mainEntity[0].acceptedAnswer.text.includes("I'll") && parsed.mainEntity[0].acceptedAnswer.text.includes('RD$18,000'));
   check('page never shows the private minimum price', !(await pg.locator('body').innerText()).match(/10,000|10\.000/));
   check('dock still has four sections and a language switch', (await pg.locator('.dock a').count()) === 5);
   await pg.close();
@@ -324,6 +324,34 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   const pg = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await pg.goto(URL); await pg.waitForTimeout(300);
   check('scrollbar: phones keep their native scrollbar', (await pg.locator('.sbar').count()) === 0);
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL + 'es/'); await pg.waitForTimeout(300);
+  const total = () => pg.locator('#pricing .sum-total').innerText();
+  check('calculator: Inicial is picked and the total starts at RD$18,000', (await total()).trim() === 'RD$18,000');
+  check('calculator: seven add-ons with the Spanish labels', (await pg.locator('#pricing .addon').count()) === 7 && (await pg.locator('#pricing .addon-name').first().innerText()) === 'Ayudar al cliente a elegir');
+  await pg.locator('#pricing .pkg').nth(1).click();
+  await pg.locator('#pricing .addon', { hasText: 'Aceptar pagos en línea' }).click();
+  await pg.locator('#pricing .addon', { hasText: 'Captar suscriptores por correo' }).click();
+  check('calculator: package plus add-ons adds up (28,000 + 3,000 + 2,500)', (await total()).trim() === 'RD$33,500', await total());
+  await pg.locator('#pricing .addon', { hasText: 'Conectar mi web' }).click();
+  check('calculator: a "desde" add-on turns the total into a starting price', (await total()).trim() === 'desde RD$37,500', await total());
+  await pg.locator('#pricing .addon', { hasText: 'Captar suscriptores' }).click();
+  check('calculator: unticking an add-on takes it off', (await total()).trim() === 'desde RD$35,000', await total());
+  const href = decodeURIComponent(await pg.locator('#pricing [data-quote]').getAttribute('href'));
+  check('calculator: the WhatsApp quote carries the package, add-ons and estimate', href.startsWith('https://wa.me/18299803707?text=') && href.includes('Negocio (RD$28,000)') && href.includes('Aceptar pagos en línea (RD$3,000)') && href.includes('desde RD$35,000') && !href.includes('Captar'), href);
+  await pg.locator('#pricing input[name="pkg"]').first().focus(); await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(100);
+  check('calculator: packages can be picked with the keyboard', (await pg.locator('#pricing input[name="pkg"]:checked').getAttribute('value')) === 'business');
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await pg.goto(URL); await pg.waitForTimeout(300);
+  check('calculator: no horizontal scroll on phone', !(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
+  const small = await pg.$$eval('#pricing .addon, #pricing .pkg', (es) => es.filter((e) => e.getBoundingClientRect().height < 44).length);
+  check('calculator: rows are easy to tap on phone', small === 0);
   await pg.close();
 }
 await browser.close(); server.close();

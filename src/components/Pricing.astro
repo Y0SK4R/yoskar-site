@@ -1,0 +1,120 @@
+---
+// Price calculator: pick one package, tick add-ons, see an estimated total, and send the selection
+// on WhatsApp. Works as a plain list of prices without JavaScript; the script keeps the total live.
+import { packages, addons, contact, rd } from '../data/content';
+import { ui, fill, type Lang } from '../data/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const first = packages[0];
+const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price)})\n${t.quoteTotal}: ${rd(first.price)}`;
+---
+<section id="pricing" class="wrap pricing" aria-labelledby="pricing-h">
+  <h2 id="pricing-h" class="drop">{t.priceH}</h2>
+  <p class="measure drop">{t.priceP}</p>
+  <form class="calc" data-calc data-lang={lang} data-wa={contact.whatsapp.url}
+    data-t={JSON.stringify({ msg: t.quoteMsg, pkg: t.quotePkg, addons: t.quoteAddons, total: t.quoteTotal, from: t.from })}
+    onsubmit="return false">
+    <fieldset class="pkgs">
+      <legend>{t.pkgLegend}</legend>
+      {packages.map((p, i) => (
+        <label class="pkg drop">
+          <input type="radio" name="pkg" value={p.id} data-price={p.price} data-name={p.name[lang]} checked={i === 0} />
+          <span class="pkg-head"><span class="pkg-name">{p.name[lang]}</span><span class="pkg-price">{rd(p.price)}</span></span>
+          <span class="sr-only">{t.included}:</span>
+          <ul>{p.items[lang].map((it) => <li>{it}</li>)}</ul>
+          <span class="renew">{fill(t.renewNote, { price: rd(p.renew) })}</span>
+        </label>
+      ))}
+    </fieldset>
+    <fieldset class="addons">
+      <legend>{t.addonsLegend}</legend>
+      {addons.map((a) => (
+        <label class="addon drop">
+          <input type="checkbox" name="addon" value={a.id} data-price={a.price} data-name={a.name[lang]} data-from={a.from ? '1' : undefined} />
+          <span class="box" aria-hidden="true"></span>
+          <span class="addon-text"><span class="addon-name">{a.name[lang]}</span><span class="addon-detail">{a.detail[lang]}</span></span>
+          <span class="addon-price">{a.from && <span class="from">{t.from} </span>}{rd(a.price)}</span>
+        </label>
+      ))}
+    </fieldset>
+    <div class="sum drop">
+      <p class="sum-label">{t.total}</p>
+      <output class="sum-total" name="total" aria-live="polite"><span class="sum-from" hidden>{t.from} </span><span class="sum-n">{rd(first.price)}</span></output>
+      <p class="sum-note">{t.totalNote}</p>
+      <a class="btn btn-solid ext" data-quote href={`${contact.whatsapp.url}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener">{t.askQuote}<span class="sr-only"> {t.newTab}</span></a>
+    </div>
+  </form>
+</section>
+
+<script>
+  import { rd } from '../data/content';
+  document.querySelectorAll<HTMLFormElement>('[data-calc]').forEach((form) => {
+    const t = JSON.parse(form.dataset.t!);
+    const fromEl = form.querySelector<HTMLElement>('.sum-from')!;
+    const nEl = form.querySelector<HTMLElement>('.sum-n')!;
+    const quote = form.querySelector<HTMLAnchorElement>('[data-quote]')!;
+    const update = () => {
+      const pkg = form.querySelector<HTMLInputElement>('input[name="pkg"]:checked')!;
+      const picked = [...form.querySelectorAll<HTMLInputElement>('input[name="addon"]:checked')];
+      const total = Number(pkg.dataset.price) + picked.reduce((s, a) => s + Number(a.dataset.price), 0);
+      const isFrom = picked.some((a) => a.dataset.from);
+      fromEl.hidden = !isFrom;
+      nEl.textContent = rd(total);
+      const lines = [t.msg, `${t.pkg}: ${pkg.dataset.name} (${rd(Number(pkg.dataset.price))})`];
+      if (picked.length) lines.push(`${t.addons}: ${picked.map((a) => `${a.dataset.name} (${a.dataset.from ? t.from + ' ' : ''}${rd(Number(a.dataset.price))})`).join(', ')}`);
+      lines.push(`${t.total}: ${isFrom ? t.from + ' ' : ''}${rd(total)}`);
+      quote.href = `${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`;
+    };
+    form.addEventListener('change', update);
+    update();
+  });
+</script>
+
+<style>
+  .pricing { display: grid; gap: 16px; }
+  .calc { display: grid; gap: 28px; margin-top: 8px; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { font-weight: 600; color: var(--muted); margin-bottom: 12px; padding: 0; }
+  .pkgs { display: grid; gap: 12px; }
+  @media (min-width: 900px) { .pkgs { grid-template-columns: repeat(3, 1fr); } }
+  .pkg {
+    position: relative; display: grid; gap: 12px; align-content: start; cursor: pointer;
+    padding: 20px; border-radius: 16px; border: 1px solid var(--line);
+    background: linear-gradient(180deg, #0f1f2b, var(--surface));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 18px 40px -24px rgb(0 0 0 / 0.9);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .pkg:hover { border-color: rgb(45 212 191 / 0.5); }
+  .pkg:has(input:checked) { border-color: var(--sea); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px var(--sea), 0 24px 60px -28px rgb(45 212 191 / 0.55); }
+  .pkg:has(input:focus-visible), .addon:has(input:focus-visible) { outline: 2px solid var(--sea); outline-offset: 3px; }
+  .pkg input, .addon input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pkg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .pkg-name { font-family: var(--display); font-weight: 800; font-size: 1.5rem; }
+  .pkg-price { font-family: var(--display); font-weight: 800; font-size: 1.5rem; color: var(--sun); }
+  .pkg ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--muted); font-size: .9375rem; }
+  .pkg li { padding-left: 20px; position: relative; }
+  .pkg li::before { content: ''; position: absolute; left: 2px; top: .45em; width: 9px; height: 5px; border-left: 2px solid var(--sea); border-bottom: 2px solid var(--sea); transform: rotate(-45deg); }
+  .renew { font-size: .8125rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+  .addons { display: grid; border-top: 1px solid var(--line); }
+  .addons legend { margin-bottom: 4px; }
+  @media (min-width: 900px) { .addons { grid-template-columns: 1fr 1fr; column-gap: 32px; } }
+  .addon { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start; cursor: pointer; padding: 14px 0; min-height: 56px; border-bottom: 1px solid var(--line); }
+  .box { width: 20px; height: 20px; margin-top: 2px; border-radius: 6px; border: 1.5px solid var(--muted); display: grid; place-items: center; transition: background .15s, border-color .15s; }
+  .addon:hover .box { border-color: var(--sea); }
+  .addon input:checked ~ .box { background: var(--sea); border-color: var(--sea); }
+  .addon input:checked ~ .box::after { content: ''; width: 9px; height: 5px; margin-top: -2px; border-left: 2px solid var(--on-sea, #04221d); border-bottom: 2px solid var(--on-sea, #04221d); transform: rotate(-45deg); }
+  .addon-text { display: grid; gap: 2px; }
+  .addon-name { font-weight: 600; }
+  .addon-detail { color: var(--muted); font-size: .875rem; }
+  .addon-price { font-weight: 700; white-space: nowrap; color: var(--ink); }
+  .from { font-weight: 400; color: var(--muted); }
+  .sum { display: grid; gap: 8px; justify-items: start; padding: 22px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+  @media (min-width: 900px) { .sum { grid-template-columns: 1fr auto; align-items: center; column-gap: 24px; } .sum .btn { grid-column: 2; grid-row: 1 / span 3; } }
+  .sum-label { margin: 0; color: var(--muted); font-weight: 600; }
+  .sum-total { font-family: var(--display); font-weight: 800; font-size: clamp(2.25rem, 8vw, 3.25rem); line-height: 1; color: var(--sun); }
+  .sum-from { font-size: .5em; color: var(--muted); }
+  .sum-note { margin: 0; color: var(--muted); font-size: .875rem; max-width: 52ch; }
+  @media (max-width: 759px) { .sum .btn { width: 100%; margin-top: 6px; } }
+  @media (forced-colors: active) { .pkg:has(input:checked) { outline: 3px solid Highlight; } }
+</style>

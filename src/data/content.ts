@@ -120,6 +120,60 @@ export const languages: Language[] = [
   { name: { en: 'Spanish', es: 'Español' }, flag: 'do' },
 ];
 
+/** Option C pricing: every package includes the first year of hosting and small changes ("Care"). Prices in RD$. */
+export type Package = { id: 'starter' | 'business' | 'pro'; name: T; price: number; renew: number; items: Record<Lang, string[]> };
+export const packages: Package[] = [
+  {
+    id: 'starter', name: { en: 'Starter', es: 'Inicial' }, price: 18000, renew: 6000,
+    items: {
+      en: ['One page, up to 4 sections', 'Layout made for your business', 'Designed for phones first', 'WhatsApp button', '2 rounds of changes'],
+      es: ['Una página, hasta 4 secciones', 'Diseño hecho para tu negocio', 'Pensado primero para el celular', 'Botón de WhatsApp', '2 rondas de cambios'],
+    },
+  },
+  {
+    id: 'business', name: { en: 'Business', es: 'Negocio' }, price: 28000, renew: 6000,
+    items: {
+      en: ['Up to 4 pages', 'Google Maps and a contact form', 'Basic Google setup', 'Designed for phones first', '3 rounds of changes'],
+      es: ['Hasta 4 páginas', 'Google Maps y formulario de contacto', 'Configuración básica en Google', 'Pensado primero para el celular', '3 rondas de cambios'],
+    },
+  },
+  {
+    id: 'pro', name: { en: 'Pro', es: 'Pro' }, price: 43000, renew: 8000,
+    items: {
+      en: ['Up to 8 pages', 'Two languages', 'Menu or product catalogue', 'Photo gallery', '3 rounds of changes'],
+      es: ['Hasta 8 páginas', 'Dos idiomas', 'Menú o catálogo de productos', 'Galería de fotos', '3 rondas de cambios'],
+    },
+  },
+];
+
+/** Optional add-ons, available with any package. `from`: the price is a starting price. */
+export type Addon = { id: string; name: T; detail: T; price: number; from?: boolean };
+export const addons: Addon[] = [
+  { id: 'quiz', price: 5000,
+    name: { en: 'Help customers choose', es: 'Ayudar al cliente a elegir' },
+    detail: { en: 'A short quiz that recommends a product, service or plan.', es: 'Un cuestionario corto que recomienda un producto, servicio o plan.' } },
+  { id: 'estimator', price: 6000,
+    name: { en: 'Offer an interactive quote', es: 'Ofrecer un cotizador interactivo' },
+    detail: { en: 'A price estimator with up to 5 options set by your business.', es: 'Un cotizador con hasta 5 variables definidas por tu negocio.' } },
+  { id: 'payments', price: 3000,
+    name: { en: 'Accept online payments', es: 'Aceptar pagos en línea' },
+    detail: { en: 'Up to 3 payment links, using your payment provider.', es: 'Hasta 3 enlaces de pago con tu proveedor de pagos.' } },
+  { id: 'newsletter', price: 2500,
+    name: { en: 'Collect email subscribers', es: 'Captar suscriptores por correo' },
+    detail: { en: 'A signup form connected to your mailing list.', es: 'Un formulario de registro conectado a tu lista de correo.' } },
+  { id: 'integration', price: 4000, from: true,
+    name: { en: 'Connect my site to another tool', es: 'Conectar mi web con otra herramienta' },
+    detail: { en: 'One tool, such as Google Sheets or a CRM.', es: 'Una herramienta, como Google Sheets o un CRM.' } },
+  { id: 'migration', price: 3000,
+    name: { en: 'Move my current content', es: 'Migrar mi contenido actual' },
+    detail: { en: 'Content from up to 5 existing pages or documents.', es: 'Contenido de hasta 5 páginas o documentos existentes.' } },
+  { id: 'tracking', price: 3500,
+    name: { en: 'Measure clicks and requests', es: 'Medir clics y solicitudes' },
+    detail: { en: 'Track up to 3 actions, such as WhatsApp clicks, call clicks or form submissions.', es: 'Mide hasta 3 acciones, como clics a WhatsApp, clics para llamar o envíos de formulario.' } },
+];
+
+export const rd = (n: number) => `RD$${n.toLocaleString('en-US')}`;
+
 export type Faq = { q: T; a: T };
 
 /** Questions shown in the FAQ section, in this order. The only price on the site is the public starting price. */
@@ -127,8 +181,8 @@ export const faq: Faq[] = [
   {
     q: { en: 'How much does a website for my business cost?', es: '¿Cuánto cuesta una página web para mi negocio?' },
     a: {
-      en: "A custom one-page site starts at RD$15,000. That includes up to four sections, a layout made for your business, a design that works well on phones, a WhatsApp button and two rounds of changes. If you need more, tell me what you have in mind and I'll send you a quote.",
-      es: 'Un sitio de una página hecho a la medida empieza desde RD$15,000. Incluye hasta cuatro secciones, un diseño pensado para tu negocio y para el celular, un botón de WhatsApp y dos rondas de cambios. Si necesitas más, cuéntame lo que tienes en mente y te envío una cotización.',
+      en: "A custom one-page site starts at RD$18,000, and that includes the first year of hosting and small changes. You get up to four sections, a layout made for your business, a design that works well on phones, a WhatsApp button and two rounds of changes. Bigger sites and extras are in the price calculator above. I'll send you the final price with your quote.",
+      es: 'Un sitio de una página hecho a la medida empieza desde RD$18,000, e incluye el primer año de hospedaje y cambios pequeños. Tienes hasta cuatro secciones, un diseño pensado para tu negocio y para el celular, un botón de WhatsApp y dos rondas de cambios. Los sitios más grandes y los extras están en la calculadora de precios de arriba. El precio final te lo envío con tu cotización.',
     },
   },
   {
@@ -155,15 +209,15 @@ export const faq: Faq[] = [
   {
     q: { en: 'Do I have to pay anything every year?', es: '¿Tengo que pagar algo cada año?' },
     a: {
-      en: "Your domain name (like yourbusiness.com) renews every year. Its price depends on the name and the ending you pick, so I'll check it and include it in your quote. If you'd like me to take care of the hosting and keep your site online, I also offer a yearly plan. Its price comes with your quote.",
-      es: 'Tu dominio (como tunegocio.com) se renueva cada año. Su precio depende del nombre y de la terminación que elijas, así que lo reviso y lo incluyo en tu cotización. Si quieres que yo me encargue del hospedaje y mantenga tu sitio en línea, también ofrezco un plan anual. Su precio va en tu cotización.',
+      en: "The first year of hosting and small changes is included. After that, it's RD$6,000 a year (RD$8,000 for Pro) if you want me to keep looking after your site. Your domain name (like yourbusiness.com) also renews every year. Its price depends on the name and the ending you pick, so I'll check it and include it in your quote.",
+      es: 'El primer año de hospedaje y cambios pequeños está incluido. Después, son RD$6,000 al año (RD$8,000 para Pro) si quieres que siga cuidando tu sitio. Tu dominio (como tunegocio.com) también se renueva cada año. Su precio depende del nombre y de la terminación que elijas, así que lo reviso y lo incluyo en tu cotización.',
     },
   },
   {
     q: { en: 'How do I change my photos, prices or hours later?', es: '¿Cómo cambio mis fotos, precios u horarios después?' },
     a: {
-      en: "Just send me the change on WhatsApp and I'll update it for you. Small changes, like a new photo, a price or your hours, are free.",
-      es: 'Solo mándame el cambio por WhatsApp y yo lo actualizo. Los cambios pequeños, como una foto nueva, un precio o tu horario, son gratis.',
+      en: "Just send me the change on WhatsApp and I'll update it for you. While your yearly plan is active, small changes like a new photo, a price or your hours are included: up to two a month.",
+      es: 'Solo mándame el cambio por WhatsApp y yo lo actualizo. Mientras tu plan anual esté activo, los cambios pequeños, como una foto nueva, un precio o tu horario, están incluidos: hasta dos al mes.',
     },
   },
   {
