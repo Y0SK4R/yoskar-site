@@ -138,8 +138,12 @@ describe('pricing', () => {
 describe('skills', () => {
   it('covers every skill Yoskar listed, in both languages', () => {
     const en = JSON.stringify(skills.map((s) => [s.title.en, s.text.en]));
-    for (const w of ['DaVinci Resolve', 'film', 'Photoshop', 'algorithms', '5 years', 'YouTube', 'manage accounts', 'engagement', 'AI', 'prompt', 'Android', 'Dutch', 'English', 'Spanish']) expect(en).toContain(w);
+    for (const w of ['DaVinci Resolve', 'film', 'Photoshop', 'algorithms', '5 years', 'YouTube', 'Premiere Pro', 'Canva', 'Instagram', 'TikTok', 'own computer', 'engagement', 'AI', 'prompt', 'Android', 'Dutch', 'English', 'Spanish']) expect(en).toContain(w);
     for (const s of skills) { expect(s.title.es).not.toBe(s.title.en); expect(s.text.es).not.toBe(s.text.en); }
+  });
+  it('points to GitHub for the apps instead of naming them', () => {
+    const build = skills.find((s) => s.id === 'build')!;
+    expect(build.link?.url).toBe('https://github.com/Y0SK4R');
   });
   it('only uses logos the site has', () => {
     for (const s of skills) for (const l of s.logos ?? []) expect(logos[l], l).toBeTruthy();

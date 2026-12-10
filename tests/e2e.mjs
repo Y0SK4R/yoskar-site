@@ -240,7 +240,7 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   check('Pricing then FAQ sit between About and Contact', order.indexOf('skills') === order.indexOf('about') + 1 && order.indexOf('pricing') === order.indexOf('skills') + 1 && order.indexOf('faq') === order.indexOf('pricing') + 1 && order.indexOf('contact') === order.indexOf('faq') + 1, order.join(','));
   check('FAQ has seven questions, all closed', (await pg.locator('#faq details').count()) === 7 && (await pg.locator('#faq details[open]').count()) === 0);
   const first = pg.locator('#faq summary').first();
-  await first.scrollIntoViewIfNeeded(); await pg.waitForTimeout(600); const y0 = await pg.evaluate(() => scrollY);
+  await first.evaluate((e) => e.scrollIntoView({ block: 'center' })); await pg.waitForTimeout(600); const y0 = await pg.evaluate(() => scrollY);
   await first.click(); await pg.waitForTimeout(300);
   check('clicking a question opens its answer without scrolling the page', (await pg.locator('#faq details').first().getAttribute('open')) !== null && Math.abs((await pg.evaluate(() => scrollY)) - y0) < 2);
   check('the open answer is visible', await pg.locator('#faq details').first().locator('.a').isVisible());
@@ -308,8 +308,8 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   const b = await box();
   check('scrollbar: handle reaches the bottom', Math.abs(b.y + b.height - 896) <= 3, JSON.stringify(b));
   const sy = () => pg.$eval('.sthumb', (t) => new DOMMatrix(getComputedStyle(t).transform).d);
-  await pg.mouse.move(700, 450); await pg.mouse.wheel(0, 400); await pg.waitForTimeout(60);
-  const squashed = await sy();
+  await pg.mouse.move(700, 450); await pg.mouse.wheel(0, 400);
+  let squashed = 1; for (let i = 0; i < 12; i++) { await pg.waitForTimeout(15); squashed = Math.min(squashed, await sy()); }
   check('scrollbar: pushing past the bottom squishes the handle', squashed < 0.97, String(squashed));
   await pg.waitForTimeout(1500);
   check('scrollbar: the handle springs back to its shape', Math.abs((await sy()) - 1) < 0.01);
