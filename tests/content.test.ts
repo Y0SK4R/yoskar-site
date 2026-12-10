@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { profile, projects, socials, contact, youtube, languages, platforms, faq, packages, addons, rd } from '../src/data/content';
+import { profile, projects, socials, contact, youtube, languages, platforms, faq, packages, addons, rd, skills } from '../src/data/content';
 import { logos } from '../src/data/logos';
 import { ui } from '../src/data/i18n';
 
@@ -132,5 +132,16 @@ describe('pricing', () => {
   it('formats RD$ prices', () => { expect(rd(18000)).toBe('RD$18,000'); expect(rd(2500)).toBe('RD$2,500'); });
   it('never lists the private minimum', () => {
     expect([...packages.map((p) => p.price), ...addons.map((a) => a.price)]).not.toContain(10000);
+  });
+});
+
+describe('skills', () => {
+  it('covers every skill Yoskar listed, in both languages', () => {
+    const en = JSON.stringify(skills.map((s) => [s.title.en, s.text.en]));
+    for (const w of ['DaVinci Resolve', 'film', 'Photoshop', 'algorithms', '5 years', 'YouTube', 'manage accounts', 'engagement', 'AI', 'prompt', 'Android', 'Dutch', 'English', 'Spanish']) expect(en).toContain(w);
+    for (const s of skills) { expect(s.title.es).not.toBe(s.title.en); expect(s.text.es).not.toBe(s.text.en); }
+  });
+  it('only uses logos the site has', () => {
+    for (const s of skills) for (const l of s.logos ?? []) expect(logos[l], l).toBeTruthy();
   });
 });

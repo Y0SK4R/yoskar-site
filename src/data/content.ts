@@ -120,6 +120,41 @@ export const languages: Language[] = [
   { name: { en: 'Spanish', es: 'Español' }, flag: 'do' },
 ];
 
+/** Skills section, grouped. `logos`: keys of src/data/logos.ts shown as small marks; `tags`: short chips. */
+export type Skill = { id: string; title: T; text: T; logos?: string[]; tags?: Record<Lang, string[]> };
+export const skills: Skill[] = [
+  { id: 'video', logos: ['davinci'],
+    title: { en: 'Video editing and filmmaking', es: 'Edición de video y cine' },
+    text: { en: 'I edit video and film in DaVinci Resolve, and I plan and shoot my own footage. Years of making YouTube videos taught me pacing, cuts and how to keep people watching.',
+            es: 'Edito video y cine en DaVinci Resolve, y planifico y grabo mi propio material. Años haciendo videos para YouTube me enseñaron ritmo, cortes y cómo mantener a la gente mirando.' },
+    tags: { en: ['DaVinci Resolve', 'Editing', 'Filmmaking'], es: ['DaVinci Resolve', 'Edición', 'Grabación'] } },
+  { id: 'design', logos: ['photoshop'],
+    title: { en: 'Photo editing and design', es: 'Edición de fotos y diseño' },
+    text: { en: 'I use Photoshop for thumbnails, social posts and the images on the websites I build.',
+            es: 'Uso Photoshop para miniaturas, publicaciones en redes y las imágenes de los sitios que hago.' },
+    tags: { en: ['Photoshop', 'Thumbnails', 'Social posts'], es: ['Photoshop', 'Miniaturas', 'Publicaciones'] } },
+  { id: 'social', logos: ['instagram', 'tiktok'],
+    title: { en: 'Social media and algorithms', es: 'Redes sociales y algoritmos' },
+    text: { en: "I've studied how social media algorithms work for 5 years, since my first YouTube channel. I manage accounts, plan content and build engagement, so the right people actually see your posts.",
+            es: 'Llevo 5 años estudiando cómo funcionan los algoritmos de las redes sociales, desde mi primer canal de YouTube. Manejo cuentas, planifico contenido y genero interacción, para que la gente correcta vea tus publicaciones.' },
+    tags: { en: ['Algorithms', 'Account management', 'Engagement'], es: ['Algoritmos', 'Manejo de cuentas', 'Interacción'] } },
+  { id: 'build', logos: ['vercel', 'android'],
+    title: { en: 'Websites and Android apps', es: 'Sitios web y apps Android' },
+    text: { en: 'I design and build websites from scratch, like the ones above, and I also develop Android apps.',
+            es: 'Diseño y construyo sitios web desde cero, como los de arriba, y también desarrollo apps para Android.' },
+    tags: { en: ['Web design', 'Web development', 'Android'], es: ['Diseño web', 'Desarrollo web', 'Android'] } },
+  { id: 'ai', logos: ['claude', 'chatgpt', 'gemini'],
+    title: { en: 'AI tools and prompting', es: 'Herramientas de IA y prompts' },
+    text: { en: 'I work with AI tools every day and know how to prompt them well, which lets me get more done, faster, for the people I work with.',
+            es: 'Trabajo con herramientas de IA todos los días y sé cómo darles buenas instrucciones, lo que me permite hacer más, y más rápido, para la gente con la que trabajo.' },
+    tags: { en: ['Claude', 'ChatGPT', 'Gemini', 'Prompting'], es: ['Claude', 'ChatGPT', 'Gemini', 'Prompts'] } },
+  { id: 'talk',
+    title: { en: 'Communication and languages', es: 'Comunicación e idiomas' },
+    text: { en: 'I explain things clearly and keep you in the loop. I speak Dutch, English and Spanish, so we can work in whichever is easiest for you.',
+            es: 'Explico las cosas con claridad y te mantengo al tanto. Hablo neerlandés, inglés y español, así que podemos trabajar en el que te resulte más cómodo.' },
+    tags: { en: ['Dutch', 'English', 'Spanish'], es: ['Neerlandés', 'Inglés', 'Español'] } },
+];
+
 /** Option C pricing: every package includes the first year of hosting and small changes ("Care"). Prices in RD$. */
 export type Package = { id: 'starter' | 'business' | 'pro'; name: T; price: number; renew: number; items: Record<Lang, string[]> };
 export const packages: Package[] = [
