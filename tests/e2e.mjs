@@ -387,6 +387,16 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   check('hover: no lift with reduced motion', (await el.boundingBox()).y === a);
   await pg.close();
 }
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL); const el = pg.locator('#pricing [data-quote]'); await el.scrollIntoViewIfNeeded(); await settled(pg);
+  const b = await el.boundingBox();
+  await pg.mouse.move(b.x + b.width / 2, b.y + b.height - 1);
+  const samples = [];
+  for (let i = 0; i < 10; i++) { await pg.waitForTimeout(40); samples.push(await el.evaluate((e) => [e.matches(':hover'), getComputedStyle(e).backgroundImage !== 'none'])); }
+  check('hover: a solid button stays hovered and keeps its colour when the pointer is at its bottom edge', samples.every(([h, g]) => h && g), JSON.stringify(samples));
+  await pg.close();
+}
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);
