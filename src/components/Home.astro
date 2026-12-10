@@ -258,10 +258,10 @@ const iconLinks = [
   @media (min-width: 760px) { .videos-in { padding: 56px; } }
   .videos h2 { margin-bottom: 16px; }
   .videos-in { display: grid; gap: 32px; }
-  @media (min-width: 900px) { .videos-in { grid-template-columns: 1.1fr 1fr; align-items: end; column-gap: 64px; } .still { grid-column: 1 / -1; } }
+  @media (min-width: 900px) { .videos-in { grid-template-columns: 1.1fr 1fr; align-items: center; column-gap: 64px; } .figures { justify-content: center; } .figures :global(.n) { font-size: clamp(5rem, 8.5vw, 8rem); } .still { grid-column: 1 / -1; } }
   .figures { margin: 0; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px 40px; }
   .figures div { display: grid; }
-  :global(.n) { font-family: 'Unbounded Variable', var(--display); font-weight: 900; letter-spacing: -0.015em; font-size: clamp(2rem, 8.5vw, 4.25rem); line-height: 1; color: var(--sun);
+  :global(.n) { font-family: var(--display); font-weight: 800; font-stretch: 75%; font-size: clamp(3.5rem, 13vw, 6.5rem); line-height: 1; color: var(--sun);
     /* crisp cast shadow like the name, no glow: the glow blurred the digit edges */
     filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.4)) drop-shadow(0 12px 18px rgb(0 0 0 / 0.5)); }
   .l { font-size: 1rem; color: var(--muted); }
