@@ -125,13 +125,13 @@ describe('pricing', () => {
   });
   it('has the seven add-ons with the exact Spanish labels and prices', () => {
     expect(addons.map((a) => [a.name.es, a.price, !!a.from])).toEqual([
-      ['Ayudar al cliente a elegir', 5000, false],
-      ['Ofrecer un cotizador interactivo', 6000, false],
-      ['Aceptar pagos en línea', 3000, false],
-      ['Captar suscriptores por correo', 2500, false],
-      ['Conectar mi web con otra herramienta', 4000, true],
-      ['Migrar mi contenido actual', 3000, false],
-      ['Medir clics y solicitudes', 3500, false],
+      ['Ayudar al cliente a elegir', 4000, false],
+      ['Ofrecer un cotizador interactivo', 5000, false],
+      ['Aceptar pagos en línea', 2250, false],
+      ['Captar suscriptores por correo', 1750, false],
+      ['Conectar mi web con otra herramienta', 3000, true],
+      ['Migrar mi contenido actual', 2250, false],
+      ['Medir clics y solicitudes', 2750, false],
     ]);
     for (const a of addons) { expect(a.name.en).not.toBe(a.name.es); expect(a.detail.en).not.toBe(a.detail.es); }
     expect(new Set(addons.map((a) => a.id)).size).toBe(addons.length);
