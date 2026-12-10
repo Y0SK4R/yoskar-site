@@ -240,9 +240,9 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   check('Pricing then FAQ sit between About and Contact', order.indexOf('skills') === order.indexOf('about') + 1 && order.indexOf('pricing') === order.indexOf('skills') + 1 && order.indexOf('faq') === order.indexOf('pricing') + 1 && order.indexOf('contact') === order.indexOf('faq') + 1, order.join(','));
   check('FAQ has seven questions, all closed', (await pg.locator('#faq details').count()) === 7 && (await pg.locator('#faq details[open]').count()) === 0);
   const first = pg.locator('#faq summary').first();
-  await first.evaluate((e) => e.scrollIntoView({ block: 'center' })); await pg.waitForTimeout(600); const y0 = await pg.evaluate(() => scrollY);
+  await first.evaluate((e) => e.scrollIntoView({ block: 'center' })); await pg.waitForTimeout(600); await settled(pg); const y0 = await pg.evaluate(() => scrollY);
   await first.click(); await pg.waitForTimeout(300);
-  check('clicking a question opens its answer without scrolling the page', (await pg.locator('#faq details').first().getAttribute('open')) !== null && Math.abs((await pg.evaluate(() => scrollY)) - y0) < 2);
+  check('clicking a question opens its answer without scrolling the page', (await pg.locator('#faq details').first().getAttribute('open')) !== null && Math.abs((await pg.evaluate(() => scrollY)) - y0) < 2, `open=${await pg.locator('#faq details').first().getAttribute('open')} y0=${y0} y=${await pg.evaluate(() => scrollY)}`);
   check('the open answer is visible', await pg.locator('#faq details').first().locator('.a').isVisible());
   await pg.locator('#faq summary').nth(1).focus(); await pg.keyboard.press('Enter');
   check('FAQ opens with the keyboard', (await pg.locator('#faq details').nth(1).getAttribute('open')) !== null);
@@ -359,6 +359,14 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   await pg.goto(URL + 'es/'); await pg.waitForTimeout(300);
   check('skills: six cards with Spanish titles', (await pg.locator('#skills .card').count()) === 6 && (await pg.locator('#skills-h').innerText()) === 'Lo que sé hacer');
   check('skills: no horizontal scroll on phone', !(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
+  await pg.close();
+}
+for (const [w, h] of [[390, 844], [1440, 900]]) {
+  const pg = await browser.newPage({ viewport: { width: w, height: h } });
+  await pg.goto(URL); await pg.waitForTimeout(200);
+  const gaps = await pg.$$eval('main > header, main > section', (els) => els.slice(1).map((e, i) => [els[i].id || els[i].className, e.id, Math.round(e.getBoundingClientRect().top - els[i].getBoundingClientRect().bottom)]));
+  const tight = gaps.filter(([, , g]) => g < 56);
+  check(`spacing: every section has room above it (${w}px)`, tight.length === 0, JSON.stringify(tight));
   await pg.close();
 }
 await browser.close(); server.close();
