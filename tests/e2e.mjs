@@ -369,6 +369,24 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   check(`spacing: every section has room above it (${w}px)`, tight.length === 0, JSON.stringify(tight));
   await pg.close();
 }
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL); await settled(pg);
+  const lift = async (sel) => { const el = pg.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await settled(pg); await pg.mouse.move(0, 0); await pg.waitForTimeout(400);
+    const a = (await el.boundingBox()).y; await el.hover(); await pg.waitForTimeout(450); const b = (await el.boundingBox()).y; await pg.mouse.move(0, 0); return a - b; };
+  for (const sel of ['.hero .btn-solid', '.icons a', '.project .frame', '#pricing .pkg', '#skills .more', '#contact .details a', '.dock a']) {
+    const d = await lift(sel);
+    check(`hover: ${sel} lifts when hovered`, d >= 1.5, String(d));
+  }
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await pg.goto(URL); await pg.waitForTimeout(200);
+  const el = pg.locator('.hero .btn-solid'); const a = (await el.boundingBox()).y; await el.hover(); await pg.waitForTimeout(300);
+  check('hover: no lift with reduced motion', (await el.boundingBox()).y === a);
+  await pg.close();
+}
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);

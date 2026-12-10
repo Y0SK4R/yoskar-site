@@ -83,7 +83,7 @@ const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price
     padding: 20px; border-radius: 16px; border: 1px solid var(--line);
     background: linear-gradient(180deg, #0f1f2b, var(--surface));
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 18px 40px -24px rgb(0 0 0 / 0.9);
-    transition: border-color .2s, box-shadow .2s;
+    transition: border-color .2s, box-shadow .2s, translate .35s cubic-bezier(.2, .9, .25, 1.35);
   }
   .pkg:hover { border-color: rgb(45 212 191 / 0.5); }
   .pkg:has(input:checked) { border-color: var(--sea); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px var(--sea), 0 24px 60px -28px rgb(45 212 191 / 0.55); }
@@ -100,7 +100,7 @@ const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price
   .addons legend { margin-bottom: 4px; }
   @media (min-width: 900px) { .addons { grid-template-columns: 1fr 1fr; column-gap: 32px; } }
   .addon { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: start; cursor: pointer; padding: 14px 0; min-height: 56px; border-bottom: 1px solid var(--line); }
-  .box { width: 20px; height: 20px; margin-top: 2px; border-radius: 6px; border: 1.5px solid var(--muted); display: grid; place-items: center; transition: background .15s, border-color .15s; }
+  .box { width: 20px; height: 20px; margin-top: 2px; border-radius: 6px; border: 1.5px solid var(--muted); display: grid; place-items: center; transition: background .15s, border-color .15s, scale .3s cubic-bezier(.2, .9, .25, 1.35); }
   .addon:hover .box { border-color: var(--sea); }
   .addon input:checked ~ .box { background: var(--sea); border-color: var(--sea); }
   .addon input:checked ~ .box::after { content: ''; width: 9px; height: 5px; margin-top: -2px; border-left: 2px solid var(--on-sea, #04221d); border-bottom: 2px solid var(--on-sea, #04221d); transform: rotate(-45deg); }

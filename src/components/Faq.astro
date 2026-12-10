@@ -41,7 +41,7 @@ const json = JSON.stringify({
   .chev {
     flex: none; width: 10px; height: 10px; margin-right: 4px; margin-top: -4px;
     border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
-    transform: rotate(45deg); transition: transform .2s, margin .2s;
+    transform: rotate(45deg); transition: transform .2s, margin .2s, translate .3s cubic-bezier(.2, .9, .25, 1.35);
   }
   .q[open] .chev { transform: rotate(225deg); margin-top: 4px; }
   .a { color: var(--muted); max-width: 62ch; padding-bottom: 18px; line-height: 1.6; }
