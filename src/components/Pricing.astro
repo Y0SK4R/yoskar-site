@@ -22,7 +22,7 @@ const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price
           <input type="radio" name="pkg" value={p.id} data-price={p.price} data-name={p.name[lang]} checked={i === 0} />
           <span class="pkg-head"><span class="pkg-name">{p.name[lang]}</span><span class="pkg-price">{rd(p.price)}</span></span>
           <span class="sr-only">{t.included}:</span>
-          <ul>{p.items[lang].map((it) => <li>{it}</li>)}</ul>
+          <ul>{p.items[lang].map((it) => <li class:list={{ lead: it.endsWith(':') }}>{it}</li>)}</ul>
           <span class="renew">{fill(t.renewNote, { price: rd(p.renew) })}</span>
         </label>
       ))}
@@ -111,6 +111,8 @@ const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price
   .pkg ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--muted); font-size: .9375rem; }
   .pkg li { padding-left: 20px; position: relative; }
   .pkg li::before { content: ''; position: absolute; left: 2px; top: .45em; width: 9px; height: 5px; border-left: 2px solid var(--sea); border-bottom: 2px solid var(--sea); transform: rotate(-45deg); }
+  .pkg li.lead { padding-left: 0; color: var(--ink); font-weight: 600; }
+  .pkg li.lead::before { display: none; }
   .renew { font-size: .8125rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
   .addons { display: grid; border-top: 1px solid var(--line); }
   .addons legend { margin-bottom: 4px; }

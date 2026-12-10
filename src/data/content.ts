@@ -162,22 +162,22 @@ export const packages: Package[] = [
   {
     id: 'starter', name: { en: 'Starter', es: 'Inicial' }, price: 17999, renew: 6000,
     items: {
-      en: ['One page, up to 4 sections', 'Layout made for your business', 'Designed for phones first', 'WhatsApp button', '2 rounds of changes'],
-      es: ['Una página, hasta 4 secciones', 'Diseño hecho para tu negocio', 'Pensado primero para el celular', 'Botón de WhatsApp', '2 rondas de cambios'],
+      en: ['One page, up to 4 sections', 'Layout made for your business', 'Designed for phones first', 'WhatsApp button', '2 rounds of changes', 'You provide the text and photos'],
+      es: ['Una página, hasta 4 secciones', 'Diseño hecho para tu negocio', 'Pensado primero para el celular', 'Botón de WhatsApp', '2 rondas de cambios', 'Tú aportas los textos y las fotos'],
     },
   },
   {
     id: 'business', name: { en: 'Business', es: 'Negocio' }, price: 24999, renew: 6000,
     items: {
-      en: ['Up to 4 pages', 'Google Maps and a contact form', 'Basic Google setup', 'Designed for phones first', '3 rounds of changes'],
-      es: ['Hasta 4 páginas', 'Google Maps y formulario de contacto', 'Configuración básica en Google', 'Pensado primero para el celular', '3 rondas de cambios'],
+      en: ['Everything in Starter, plus:', 'Up to 4 pages', 'Google Maps and a contact form', 'Basic Google setup: title, description and your Business Profile', '3 rounds of changes'],
+      es: ['Todo lo de Inicial, más:', 'Hasta 4 páginas', 'Google Maps y formulario de contacto', 'Configuración básica en Google: título, descripción y tu perfil de negocio', '3 rondas de cambios'],
     },
   },
   {
     id: 'pro', name: { en: 'Pro', es: 'Pro' }, price: 34999, renew: 8000,
     items: {
-      en: ['Up to 8 pages', 'Two languages', 'Menu or product catalogue', 'Photo gallery', '3 rounds of changes'],
-      es: ['Hasta 8 páginas', 'Dos idiomas', 'Menú o catálogo de productos', 'Galería de fotos', '3 rondas de cambios'],
+      en: ['Everything in Business, plus:', 'Up to 8 pages', 'Two languages (you provide the translation)', 'Menu or catalogue, up to 40 items', 'Photo gallery, up to 30 photos'],
+      es: ['Todo lo de Negocio, más:', 'Hasta 8 páginas', 'Dos idiomas (tú aportas la traducción)', 'Menú o catálogo, hasta 40 productos', 'Galería de fotos, hasta 30 fotos'],
     },
   },
 ];
