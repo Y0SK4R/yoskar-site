@@ -1,155 +1,138 @@
 # Animation prompt vault
 
-Each prompt below rebuilds one animation from this site. Paste a prompt into a new project, and replace the parts in [brackets] with your own content.
+General-purpose animation prompts. Each one describes a technique, not a specific element, so it can go on whatever you choose. Paste one into any project.
 
-Every prompt follows the same four rules:
-- uses plain HTML, CSS and TypeScript, with no animation libraries;
+Every prompt follows the same rules:
+- plain HTML, CSS and TypeScript, with no animation libraries;
 - respects `prefers-reduced-motion`;
-- animates only `transform` and `opacity`;
-- does not get in the way of normal use.
+- animates only `transform` and `opacity` where possible.
 
 ---
 
-## 1. Floating physics bubbles (hero)
+## 1. Floating physics objects
 
 ```
-Build a hero section with floating circular "bubbles" (icons of [tools/platforms]) that drift around a name, using a small custom 2D physics loop in TypeScript (no physics library).
+Create a reusable 2D physics system in TypeScript (no library) for floating circular objects inside a container.
 
-Behaviour:
-- Two layers: "front" bubbles in front of the text, and "back" bubbles behind it. Back bubbles are smaller, slightly transparent and softly blurred for depth.
-- Each bubble drifts at a gentle cruise speed (~26 px/s), bounces off the other bubbles in its own layer, and off the edges of the stage.
-- Front bubbles also bounce off the text block under the name (an invisible obstacle), so that text stays readable. Measure the obstacle with offsetLeft/offsetTop so entrance animations don't move it.
-- The pointer gently pushes nearby bubbles away (radius ~130px). The push alone never moves a bubble faster than ~140 px/s.
-- Press on a bubble to grab it; release to throw it with the pointer's velocity (capped ~900 px/s). Excess speed decays back to the cruise speed (damping), and bounces keep ~82% of their energy.
-- Jelly squish: on impact, a bubble flattens along the hit direction, then wobbles back on a damped spring (stiffness ~420, damping ~11). While flying fast it stretches slightly along its path.
-- The bubbles must pass behind the name and must not be grabbable through it (the name has the higher z-index and catches the pointer).
-- Each bubble also has a subtle CSS "bob" (9px up and down, alternating) while idle.
-
-Performance:
-- Write only `transform` on the moving element, every frame. Put the look (gradient, shadow, blur) on an inner child element, so moving never forces the blur to be redone.
-- Pause the loop with an IntersectionObserver when the hero is off-screen, and while the tab is hidden.
-- With prefers-reduced-motion, run no loop: the bubbles sit in fixed CSS positions.
+- Objects drift at a slow cruise speed, bounce off each other and off the container's edges, and keep ~80% of their energy per bounce. Excess speed decays back to cruise speed.
+- Optional layers: a front layer and a back layer (the back one smaller, softer and slightly transparent, for depth). Objects collide only within their own layer.
+- Optional obstacles: any elements marked as obstacles act as invisible walls. Measure them with offsetLeft/offsetTop so other animations don't shift them.
+- Pointer interaction: the pointer gently pushes nearby objects away, with a capped speed. Press on an object to grab it; release to throw it with the pointer's velocity (capped).
+- Jelly squish: on impact, an object flattens along the hit direction and wobbles back on a damped spring (stiffness ~420, damping ~11). At high speed it stretches slightly along its path.
+- Add an idle CSS bob (a few px up and down) for life.
+- Performance: write only transform on the moving element, and put visual styling (gradients, shadows, blur) on an inner child. Pause when off-screen (IntersectionObserver) or when the tab is hidden.
+- With reduced motion, the objects stay in static positions.
 ```
 
-## 2. Staggered 3D drop-in reveal
+## 2. Staggered 3D drop-in on scroll
 
 ```
-Add a staggered 3D "drop-in" entrance to text and cards as they scroll into view. Each element plays once.
+Create a reusable scroll-reveal: any element with a .drop class falls into place in 3D when it enters the viewport. It plays once.
 
-- Mark the elements to animate with a class (.drop).
-- An inline script in <head> adds html.js-drop before first paint, so elements start hidden with no flash. Add a 2.5s fallback that reveals everything if the main script never runs.
-- An IntersectionObserver (rootMargin bottom -6%) adds .in to elements as they enter. Elements that enter in the same callback are sorted into page order and staggered 75ms apart (cap at 12 steps). After an element plays, stop observing it.
-- Keyframes, 0.95s, cubic-bezier(.22,.8,.24,1), transform-origin top center:
-  0%   opacity 0, perspective(700px) translateY(-56px) rotateX(-78deg)
-  45%  opacity 1
-  58%  translateY(5px) rotateX(12deg)    (overshoot)
-  80%  translateY(-2px) rotateX(-4deg)   (settle)
+- An inline <head> script adds a class to <html> before first paint, so elements start hidden with no flash. Add a fallback timeout that reveals everything if the main script fails.
+- An IntersectionObserver reveals elements as they enter. Elements that enter together are sorted into page order and staggered ~75ms apart (capped), using a CSS variable for the delay. After an element plays, stop observing it.
+- Keyframes, ~0.95s, cubic-bezier(.22,.8,.24,1), origin top center:
+  0% hidden, perspective(700px) translateY(-56px) rotateX(-78deg)
+  58% slight overshoot: translateY(5px) rotateX(12deg)
+  80% settle: translateY(-2px) rotateX(-4deg)
   100% rest
-- Use animation-fill-mode: backwards only (not both), so once the animation ends, hover effects and the element's own transforms work again.
-- Stagger through a CSS variable (--drop-delay), and remove it on animationend.
+- Use fill-mode backwards only, so the element's own transforms and hovers work afterwards.
 - With reduced motion, show everything immediately.
 ```
 
-## 3. YouTube-style odometer counter (scroll-driven)
+## 3. Odometer number roll
 
 ```
-Make big stat numbers (e.g. "18,000" and "10M+") roll up like YouTube's live counters, driven by scroll position.
+Create a reusable odometer component: createOdometer(el, format, start) returns rollTo(value, ms). Numbers roll like a mechanical counter.
 
-- Render each digit as a "wheel": an overflow-hidden box 1em tall, holding a vertical strip with the digits 0 1 2 3 4 5 6 7 8 9 0. Move the strip with translateY(-n em). Keep separators (commas, "M+") as static spans. Use tabular numbers.
-- Carry rule: the ones wheel turns with the value. Each higher wheel moves only while the wheel to its right rolls from 9 to 0, so it moves like a real odometer instead of all digits spinning at once.
-- Detent easing, so wheels snap to rest on whole digits: pos = floor(x) + smooth(smooth(frac(x))), where smooth(f) = f*f*(3-2f).
-- Progress comes from scroll, not a timer. Counting starts when the section's top reaches 92% of the viewport height and finishes at 38%. It reverses when scrolling back up. The shown progress glides toward the scroll target (time constant ~110ms), so coarse wheel steps never make it jump. Each later counter starts slightly after the one before it.
-- Leading zeros are dimmed (opacity ~0.28) until the count reaches them.
-- For the look: solid fill in the accent colour, with a crisp cast shadow (one sharp 2px drop-shadow plus one soft one). Don't use a glow; it blurs the digit edges.
-- With reduced motion, show the final values.
+- Each digit is a "wheel": a 1em-tall box with overflow hidden, holding a vertical strip with the digits 0–9 plus a trailing 0, moved with translateY. Separators and symbols are static. Use tabular numbers.
+- Carry rule: the lowest wheel turns with the value; each higher wheel moves only while the wheel to its right rolls from 9 to 0.
+- Detent easing, so wheels rest on whole digits: floor(x) + smooth(smooth(frac(x))), where smooth(f) = f*f*(3-2f).
+- rollTo eases out (1-(1-p)^3) over ~900ms, and can be interrupted mid-roll.
+- Optional fixed width: pad with leading zeros and dim them (~0.28 opacity) until the value reaches them, so the width never jumps.
+- Rebuild the wheels only when the number's shape changes.
 ```
 
-## 4. Odometer roll for a live total (price calculator)
+## 4. Scroll-driven progress animation
 
 ```
-Build a reusable createOdometer(el, format, start) that returns { rollTo(value, ms) }. Use it for a price total that changes when options are checked.
+Create a reusable pattern that ties an animation's progress (0→1) to the scroll position of a section, instead of to a timer.
 
-- Use the same digit-wheel markup and carry rule as the scroll-driven counter (each wheel is a strip of 0–9 plus 0, moved by translateY, and the next wheel moves only during the 9→0 carry).
-- rollTo animates from the current value to the new one over ~900ms, with ease-out cubic (1-(1-p)^3) for a fast spin and a gentle landing. Calling it again mid-roll starts from wherever it currently is.
-- Pad to a fixed number of digits (e.g. 5) and dim the leading zeros, so the total's width never jumps while it grows ("RD$00,000" → "RD$17,999").
-- Rebuild the wheels only when the number's shape changes (count of digits and separators).
+- Progress starts when the section's top reaches a start line (e.g. 92% of the viewport height) and finishes at an end line (e.g. 38%). It plays in reverse when scrolling back.
+- The displayed progress glides toward the scroll target (exponential smoothing, ~110ms time constant), so coarse wheel steps never jump.
+- Multiple items can each start slightly later than the previous one.
+- Works with anything driven by progress: counters, odometers, transforms, fills.
+- Run only while the section is near the viewport. With reduced motion, show the end state.
 ```
 
-## 5. Custom scrollbar with jelly squish
+## 5. Custom scrollbar with jelly physics
 
 ```
-Replace the browser scrollbar on mouse/trackpad devices with a custom one that squishes like jelly when the page hits the top or bottom.
+Replace the native page scrollbar on mouse/trackpad devices with a custom one whose thumb squishes like jelly at the ends.
 
-- Only when (pointer: fine). Touch devices keep their native scrollbar. Hide the native one with html.custom-sb.
-- Scrolling stays fully native (wheel, keys, trackpad). The script only draws a fixed track plus thumb (aria-hidden), keeps the thumb's size and position in sync with the page, lets you drag the thumb, and lets you click the track to jump.
-- The thumb is thin when idle and widens on hover or drag.
-- Squish: when scrolling arrives at an end, flatten the thumb against that end in proportion to the arrival speed (~1/5200 per px/s). If the user keeps pushing the wheel past the end, add more squash (~1/900 per px pushed), capped at 0.42. It springs back on a damped spring (stiffness 420, damping 11), the same feel as the bubbles. Set transform-origin to the end it hit.
-- Keep a minimum thumb height of 48px and a 4px inset at the top and bottom.
+- Only when (pointer: fine); touch devices keep their native scrollbar.
+- Scrolling stays native. The script draws a fixed track plus thumb (aria-hidden), syncs the thumb's size and position, and supports dragging the thumb and clicking the track.
+- The thumb is thin when idle and widens on hover or drag. Minimum thumb height ~48px.
+- On reaching the top or bottom, squash the thumb against that end in proportion to the arrival speed. Pushing the wheel past the end adds more squash (capped). It springs back on a damped spring (stiffness ~420, damping ~11).
 - With reduced motion, no squish.
 ```
 
-## 6. Smooth eased page scrolling
+## 6. Smooth eased scrolling
 
 ```
-Make mouse-wheel scrolling feel slower and smoother, and make in-page anchor links glide.
+Add smooth, slightly slowed scrolling for mouse wheels, and eased glides for in-page anchor links.
 
-- Skip on touch input (phones already glide) and with reduced motion.
-- Wheel: block the default, add 60% of each wheel step to a target, and every frame move the current position by about 7.5% of the remaining distance (frame-rate independent: 1-(1-0.075)^(dt/16.7)). Clamp the target to the page.
-- Anchor links: run an eased tween to the target section, offset by the height of the floating nav (~88px). Update the URL hash without jumping.
-- If the user scrolls some other way (scrollbar drag, keyboard), sync the target to the real position so the two never fight.
-- Add html.js-smooth to turn off CSS scroll-behavior while this runs.
+- Skip on touch devices and with reduced motion.
+- Wheel: block the default and add ~60% of each step to a target position. Each frame, move toward the target by a frame-rate-independent fraction (1-(1-0.075)^(dt/16.7)). Clamp to the page.
+- Anchor links: run an eased tween to the target, offset by any fixed header's height. Update the hash without jumping.
+- If the page is scrolled another way (scrollbar, keyboard), sync the target to the real position so the two never fight.
+- Turn off CSS scroll-behavior while this runs.
 ```
 
-## 7. Hover lift on everything clickable
+## 7. Hover lift and press feedback
 
 ```
-Make every clickable element invite a click: it lifts slightly on hover, and presses down on click.
+Add a consistent hover/press interaction to all interactive elements, so they invite clicking.
 
-- Only with (hover: hover) and (prefers-reduced-motion: no-preference).
-- Use the individual `translate` and `scale` CSS properties, not `transform`, so the lift never conflicts with entrance animations or an element's own rotation.
-- Lift amounts: buttons -3px, icon links -4px, cards -4 to -6px, small text links and nav items -2px. Transition .3s cubic-bezier(.2,.9,.25,1.35), for a small springy overshoot.
-- Active (pressed): translate 0 and scale .97, with a fast .08s transition.
-- Anti-flicker: give each lifted element an invisible ::after strip (8–10px) under its bottom edge while hovered. Then the element doesn't slide out from under the pointer and flicker between hovered and not.
-- Buttons: on hover, switch to a brighter gradient (never fade through a transparent or flat colour, which looks like it goes dark) and a stronger coloured shadow.
-- Links inside sentences can't lift without jolting the line. Instead, their underline slides down (text-underline-offset 6px) and thickens to 2px.
-- Accordion chevrons nudge 3px toward the direction they'll open.
+- Only with (hover: hover) and no reduced motion.
+- Use the individual translate/scale properties (not transform), so this never conflicts with other animations.
+- Hover: lift 2–6px depending on element size, with a springy curve (.3s cubic-bezier(.2,.9,.25,1.35)) and a stronger shadow.
+- Press: back to 0 and scale .97, over .08s.
+- Anti-flicker: an invisible ::after strip under the element while hovered, so the lift never moves the element out from under the pointer.
+- Background changes go gradient → brighter gradient, never through transparent (which flashes dark).
+- Inline text links don't lift; the underline slides down and thickens instead.
+- Icons inside elements (arrows, chevrons) can nudge a few px in their direction.
 ```
 
-## 8. Ambient drifting light (section background)
+## 8. Ambient drifting light
 
 ```
-Add soft ambient light beside a section: teal and gold glows that slowly drift and breathe.
+Create an ambient background light effect: soft coloured glows that slowly drift and breathe behind content.
 
-- 2–3 absolutely positioned circles behind the content (pointer-events none, aria-hidden). Each is a radial-gradient that fades to transparent. Don't use filter: blur; the gradient already gives the soft edge, and a blur is costly.
-- Each glow has two animations, alternating, 18–26s long with different durations so they never sync:
-  drift: translate3d(5vw, 8vh) scale(1.12), and the opposite direction for the other glow
-  breathe: opacity .32 → .62
-- Pause the animations (animation-play-state) with an IntersectionObserver while the section is off-screen.
-- On phones there's no side space, so make them dimmer and sit them behind the content. Hide the third glow.
-- With reduced motion, the glows don't move.
+- 2–3 absolutely positioned circles (pointer-events none, aria-hidden), each a radial-gradient fading to transparent. Don't use filter: blur.
+- Two alternating animations per glow, each 18–26s with different durations so they never sync: drift (translate a few vw/vh plus slight scale) and breathe (opacity ~.3 → ~.6).
+- Pause the animations with an IntersectionObserver while off-screen.
+- On small screens, make them dimmer and use fewer glows. With reduced motion, static.
 ```
 
-## 9. FAQ accordion
+## 9. Native accordion with animated indicator
 
 ```
-Build an FAQ with native <details>/<summary>, so it works without JavaScript and with the keyboard.
+Create an accessible accordion using native <details>/<summary> (works without JS and with the keyboard).
 
-- Hide the default marker. Draw a chevron as a rotated bordered <i>. It turns 180° when open (transition .2s). On hover it nudges toward the direction it will move (3px), with a springy curve.
-- The summary text changes to the accent colour on hover. Give it a visible focus ring.
-- Each row joins the staggered drop-in when it scrolls into view.
+- Hide the default marker, and draw an indicator (e.g. a chevron made from a rotated border) that rotates when open.
+- On hover, the label changes to the accent colour, and the indicator nudges toward the direction it will move, with a springy curve.
+- Visible focus ring on the summary.
 ```
 
-## 10. Adaptive "lite" mode for slow / power-saving devices
+## 10. Adaptive performance mode
 
 ```
-Keep a heavily animated page smooth on slow phones and in power-saving mode, without removing any features.
+Keep an animation-heavy page smooth on slow devices and in power-saving mode, without removing features.
 
-- Move expensive filters (blur, drop-shadow) off elements that move every frame and onto inner children. Remove large filter: blur() layers where a radial-gradient already looks the same. Don't leave will-change on permanently.
-- Pause off-screen CSS animations with IntersectionObserver (animation-play-state: paused).
-- Frame-rate check: 1.5s after load, sample about 90 requestAnimationFrame intervals (ignore time while the tab is hidden). If more than 30% of them take longer than 25ms (under ~40fps), add html.lite. Allow ?lite in the URL to force it, for testing.
-- Under html.lite, swap the costliest effects for cheap look-alikes:
-  - a solid, more opaque background instead of the frosted-glass blur behind the nav;
-  - no blur on background decoration;
-  - ambient animations paused.
-- Measure with Playwright: emulate a CPU slowdown with the Chrome DevTools Protocol (Emulation.setCPUThrottlingRate 4–6), record rAF frame times while idle and while scrolling, and compare fps before and after.
+- Put filters (blur, drop-shadow) on inner children rather than on elements that move every frame. Replace large blur layers with gradients. No permanent will-change.
+- Pause off-screen CSS animations with IntersectionObserver.
+- Frame-rate check: shortly after load, sample ~90 rAF intervals (ignore time while the tab is hidden). If over 30% take longer than 25ms (under ~40fps), add html.lite. Support ?lite to force it.
+- Under html.lite, swap the costliest effects for cheap look-alikes: solid backgrounds instead of backdrop blur, no decorative blur, paused ambient animations.
+- Measure with Playwright: emulate a 4–6× CPU slowdown with Emulation.setCPUThrottlingRate, record rAF frame times, and compare before and after.
 ```
