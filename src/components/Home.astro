@@ -203,7 +203,9 @@ const iconLinks = [
   /* each letter carries the top-lit gradient itself, so it can drop in on its own;
      the padding keeps glyph tops and tails inside the painted area despite the tight line-height */
   .ch {
-    display: inline-block; padding: .12em 0; margin: -.12em 0;
+    /* the painted area must cover the whole glyph: tight letter-spacing makes glyphs wider than their box,
+       so pad on every side and pull back with equal negative margins (spacing stays the same) */
+    display: inline-block; padding: .12em .1em; margin: -.12em -.1em;
     background: linear-gradient(180deg, #ffffff 35%, #b7cbd1 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
@@ -214,6 +216,8 @@ const iconLinks = [
     background: linear-gradient(90deg, var(--sea) 0%, #7ee8c8 45%, var(--sun) 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
+  /* selecting the name or role keeps their gradient letters and uses a soft teal highlight */
+  .ch::selection, .role::selection, h1::selection { background: rgb(45 212 191 / 0.28); color: transparent; }
   @media (forced-colors: active) { h1, .ch, .role { color: CanvasText; background: none; filter: none; } }
   .intro { color: var(--ink); max-width: 46ch; position: relative; z-index: 4; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; position: relative; z-index: 4; }
