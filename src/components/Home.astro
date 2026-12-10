@@ -9,6 +9,7 @@ import Counter from './Counter.astro';
 import Faq from './Faq.astro';
 import Pricing from './Pricing.astro';
 import Skills from './Skills.astro';
+import Analytics from '@vercel/analytics/astro';
 import { profile, projects, socials, contact, youtube, languages, platforms } from '../data/content';
 import { ui, fill, home, type Lang } from '../data/i18n';
 
@@ -50,6 +51,7 @@ const iconLinks = [
   <meta property="og:description" content={description} />
   <meta property="og:image" content={`${profile.siteUrl}/og.png`} />
   <meta name="twitter:card" content="summary_large_image" />
+  <Analytics />
   <script is:inline>
     // Drop-in animation: hide .drop elements until src/scripts/drop-in.ts reveals them.
     // Skipped with reduced motion; if the script never starts, everything shows after 2.5s.
