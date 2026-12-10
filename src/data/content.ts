@@ -176,8 +176,8 @@ export const packages: Package[] = [
   {
     id: 'pro', name: { en: 'Pro', es: 'Pro' }, price: 34999, renew: 8000,
     items: {
-      en: ['Everything in Business, plus:', 'Up to 8 pages', 'Two languages (you provide the translation)', 'Menu or catalogue, up to 40 items', 'Photo gallery, up to 30 photos'],
-      es: ['Todo lo de Negocio, más:', 'Hasta 8 páginas', 'Dos idiomas (tú aportas la traducción)', 'Menú o catálogo, hasta 40 productos', 'Galería de fotos, hasta 30 fotos'],
+      en: ['Everything in Business, plus:', 'Up to 8 pages', 'Two languages, translation included', 'Menu or catalogue, up to 40 items', 'Photo gallery, up to 30 photos'],
+      es: ['Todo lo de Negocio, más:', 'Hasta 8 páginas', 'Dos idiomas, traducción incluida', 'Menú o catálogo, hasta 40 productos', 'Galería de fotos, hasta 30 fotos'],
     },
   },
 ];

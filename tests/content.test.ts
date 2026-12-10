@@ -120,7 +120,7 @@ describe('pricing', () => {
     const [starter, business, pro] = packages;
     expect(starter.items.en).toContain('You provide the text and photos');
     expect(business.items.en[0]).toBe('Everything in Starter, plus:');
-    expect(pro.items.en).toEqual(expect.arrayContaining(['Everything in Business, plus:', 'Two languages (you provide the translation)', 'Menu or catalogue, up to 40 items', 'Photo gallery, up to 30 photos']));
+    expect(pro.items.en).toEqual(expect.arrayContaining(['Everything in Business, plus:', 'Two languages, translation included', 'Menu or catalogue, up to 40 items', 'Photo gallery, up to 30 photos']));
     for (const p of packages) expect(p.items.es).toHaveLength(p.items.en.length);
   });
   it('has the seven add-ons with the exact Spanish labels and prices', () => {
