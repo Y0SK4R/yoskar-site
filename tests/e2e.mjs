@@ -373,7 +373,9 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await pg.goto(URL); await settled(pg);
   const lift = async (sel) => { const el = pg.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await settled(pg); await pg.mouse.move(0, 0); await pg.waitForTimeout(400);
-    const a = (await el.boundingBox()).y; await el.hover(); await pg.waitForTimeout(450); const b = (await el.boundingBox()).y; await pg.mouse.move(0, 0); return a - b; };
+    await el.hover(); await pg.waitForTimeout(450);
+    const d = await el.evaluate((e) => -parseFloat((getComputedStyle(e).translate.split(' ')[1]) || '0'));
+    await pg.mouse.move(0, 0); return d; };
   for (const sel of ['.hero .btn-solid', '.icons a', '.project .frame', '#pricing .pkg', '#skills .more', '#contact .details a', '.dock a']) {
     const d = await lift(sel);
     check(`hover: ${sel} lifts when hovered`, d >= 1.5, String(d));
@@ -395,6 +397,17 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   const samples = [];
   for (let i = 0; i < 10; i++) { await pg.waitForTimeout(40); samples.push(await el.evaluate((e) => [e.matches(':hover'), getComputedStyle(e).backgroundImage !== 'none'])); }
   check('hover: a solid button stays hovered and keeps its colour when the pointer is at its bottom edge', samples.every(([h, g]) => h && g), JSON.stringify(samples));
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL); await settled(pg);
+  const r = await pg.$eval('h1', (h) => { const b = h.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, z: getComputedStyle(h).zIndex }; });
+  check('name: sits above the front bubbles', Number(r.z) > 3);
+  check('name: only covers its letters, not the whole row', r.w < 900, String(r.w));
+  const hits = [];
+  for (const fx of [0.15, 0.4, 0.6, 0.85]) for (const fy of [0.3, 0.6]) hits.push(await pg.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.bubble'), [r.x + r.w * fx, r.y + r.h * fy]));
+  check('name: no bubble can be grabbed through the name', hits.every((h) => !h), JSON.stringify(hits));
   await pg.close();
 }
 await browser.close(); server.close();

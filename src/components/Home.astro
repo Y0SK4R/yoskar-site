@@ -189,8 +189,10 @@ const iconLinks = [
     background: radial-gradient(closest-side, rgb(45 212 191 / 0.20), rgb(126 232 200 / 0.08) 45%, rgb(255 212 71 / 0.04) 70%, transparent);
     filter: blur(8px);
   }
+  /* the name sits above both bubble layers (front is z-index 3): bubbles drift behind it and
+     can't be grabbed through it; fit-content so it only covers the letters, not the whole row */
   h1 {
-    position: relative; z-index: 1;
+    position: relative; z-index: 4; width: fit-content; margin-inline: auto;
     font-size: clamp(5rem, 25vw, 15rem); font-weight: 800; font-stretch: 75%;
     line-height: .8; letter-spacing: -0.035em;
     /* top-lit letterforms with a soft cast shadow */
