@@ -331,17 +331,17 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   await pg.goto(URL + 'es/'); await pg.waitForTimeout(300);
   const total = () => pg.$eval('#pricing .sum-total', (o) => (o.querySelector('.sum-from').hidden ? '' : o.querySelector('.sum-from').textContent) + o.querySelector('.sum-n').textContent);
   check('calculator: Inicial is picked and the total starts at RD$17,999', (await total()).trim() === 'RD$17,999', await total());
-  check('calculator: seven add-ons with the Spanish labels', (await pg.locator('#pricing .addon').count()) === 7 && (await pg.locator('#pricing .addon-name').first().innerText()) === 'Ayudar al cliente a elegir');
+  check('calculator: nine add-ons with the Spanish labels', (await pg.locator('#pricing .addon').count()) === 9 && (await pg.locator('#pricing .addon-name').first().innerText()) === 'Página extra');
   await pg.locator('#pricing .pkg').nth(1).click();
   await pg.locator('#pricing .addon', { hasText: 'Aceptar pagos en línea' }).click();
-  await pg.locator('#pricing .addon', { hasText: 'Captar suscriptores por correo' }).click();
-  check('calculator: package plus add-ons adds up (24,999 + 2,249 + 1,749)', (await total()).trim() === 'RD$28,997', await total());
+  await pg.locator('#pricing .addon', { hasText: 'Página extra' }).click();
+  check('calculator: package plus add-ons adds up (24,999 + 2,249 + 2,999)', (await total()).trim() === 'RD$30,247', await total());
   await pg.locator('#pricing .addon', { hasText: 'Conectar mi web' }).click();
-  check('calculator: a "desde" add-on turns the total into a starting price', (await total()).trim() === 'desde RD$31,996', await total());
-  await pg.locator('#pricing .addon', { hasText: 'Captar suscriptores' }).click();
+  check('calculator: a "desde" add-on turns the total into a starting price', (await total()).trim() === 'desde RD$33,246', await total());
+  await pg.locator('#pricing .addon', { hasText: 'Página extra' }).click();
   check('calculator: unticking an add-on takes it off', (await total()).trim() === 'desde RD$30,247', await total());
   const href = decodeURIComponent(await pg.locator('#pricing [data-quote]').getAttribute('href'));
-  check('calculator: the WhatsApp quote carries the package, add-ons and estimate', href.startsWith('https://wa.me/18299803707?text=') && href.includes('Negocio (RD$24,999)') && href.includes('Aceptar pagos en línea (RD$2,249)') && href.includes('desde RD$30,247') && !href.includes('Captar'), href);
+  check('calculator: the WhatsApp quote carries the package, add-ons and estimate', href.startsWith('https://wa.me/18299803707?text=') && href.includes('Negocio (RD$24,999)') && href.includes('Aceptar pagos en línea (RD$2,249)') && href.includes('desde RD$30,247') && !href.includes('Página extra'), href);
   await pg.locator('#pricing input[name="pkg"]').first().focus(); await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(100);
   check('calculator: packages can be picked with the keyboard', (await pg.locator('#pricing input[name="pkg"]:checked').getAttribute('value')) === 'business');
   await pg.close();
@@ -420,7 +420,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await pg.locator('#pricing .addon').first().click(); await pg.waitForTimeout(300);
   const mid = await shown();
   await pg.waitForTimeout(1000);
-  check('total odometer: rolls to the new total when an add-on is ticked', mid !== 'RD$21,998' && (await shown()) === 'RD$21,998', mid + ' -> ' + (await shown()));
+  check('total odometer: rolls to the new total when an add-on is ticked', mid !== 'RD$20,998' && (await shown()) === 'RD$20,998', mid + ' -> ' + (await shown()));
   await pg.close();
 }
 {

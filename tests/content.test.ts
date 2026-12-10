@@ -116,22 +116,25 @@ describe('pricing', () => {
   it('uses the Option C package prices', () => {
     expect(packages.map((p) => [p.id, p.price, p.renew])).toEqual([['starter', 17999, 6000], ['business', 24999, 6000], ['pro', 34999, 8000]]);
   });
-  it('spells out what each package includes and its limits', () => {
+  it('describes the packages broadly, without marketplace features', () => {
     const [starter, business, pro] = packages;
     expect(starter.items.en).toContain('You provide the text and photos');
     expect(business.items.en[0]).toBe('Everything in Starter, plus:');
-    expect(pro.items.en).toEqual(expect.arrayContaining(['Everything in Business, plus:', 'Two languages, translation included', 'Menu or catalogue, up to 40 items', 'Photo gallery, up to 30 photos']));
+    expect(pro.items.en).toContain('Two languages, translation included');
+    expect(JSON.stringify(packages)).not.toMatch(/menu|catalog|menú|catálogo/i);
     for (const p of packages) expect(p.items.es).toHaveLength(p.items.en.length);
   });
-  it('has the seven add-ons with the exact Spanish labels and prices', () => {
+  it('has broad add-ons with Spanish labels and prices', () => {
     expect(addons.map((a) => [a.name.es, a.price, !!a.from])).toEqual([
-      ['Ayudar al cliente a elegir', 3999, false],
-      ['Ofrecer un cotizador interactivo', 4999, false],
+      ['Página extra', 2999, false],
+      ['Idioma extra', 3999, false],
+      ['Redacción de textos', 2499, false],
+      ['Formulario a la medida', 1999, false],
       ['Aceptar pagos en línea', 2249, false],
-      ['Captar suscriptores por correo', 1749, false],
       ['Conectar mi web con otra herramienta', 2999, true],
       ['Migrar mi contenido actual', 2249, false],
-      ['Medir clics y solicitudes', 2749, false],
+      ['Medir visitas y clics', 2749, false],
+      ['Función a la medida', 4999, true],
     ]);
     for (const a of addons) { expect(a.name.en).not.toBe(a.name.es); expect(a.detail.en).not.toBe(a.detail.es); }
     expect(new Set(addons.map((a) => a.id)).size).toBe(addons.length);

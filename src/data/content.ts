@@ -162,22 +162,22 @@ export const packages: Package[] = [
   {
     id: 'starter', name: { en: 'Starter', es: 'Inicial' }, price: 17999, renew: 6000,
     items: {
-      en: ['One page, up to 4 sections', 'Layout made for your business', 'Designed for phones first', 'WhatsApp button', '2 rounds of changes', 'You provide the text and photos'],
-      es: ['Una página, hasta 4 secciones', 'Diseño hecho para tu negocio', 'Pensado primero para el celular', 'Botón de WhatsApp', '2 rondas de cambios', 'Tú aportas los textos y las fotos'],
+      en: ['A one-page website', 'Custom design', 'Works on phones and computers', 'WhatsApp or contact button', '2 rounds of changes', 'You provide the text and photos'],
+      es: ['Un sitio de una página', 'Diseño a la medida', 'Funciona en celulares y computadoras', 'Botón de WhatsApp o de contacto', '2 rondas de cambios', 'Tú aportas los textos y las fotos'],
     },
   },
   {
     id: 'business', name: { en: 'Business', es: 'Negocio' }, price: 24999, renew: 6000,
     items: {
-      en: ['Everything in Starter, plus:', 'Up to 4 pages', 'Google Maps and a contact form', 'Basic Google setup: title, description and your Business Profile', '3 rounds of changes'],
-      es: ['Todo lo de Inicial, más:', 'Hasta 4 páginas', 'Google Maps y formulario de contacto', 'Configuración básica en Google: título, descripción y tu perfil de negocio', '3 rondas de cambios'],
+      en: ['Everything in Starter, plus:', 'Up to 4 pages', 'Contact form', 'Basic Google setup', '3 rounds of changes'],
+      es: ['Todo lo de Inicial, más:', 'Hasta 4 páginas', 'Formulario de contacto', 'Configuración básica en Google', '3 rondas de cambios'],
     },
   },
   {
     id: 'pro', name: { en: 'Pro', es: 'Pro' }, price: 34999, renew: 8000,
     items: {
-      en: ['Everything in Business, plus:', 'Up to 8 pages', 'Two languages, translation included', 'Menu or catalogue, up to 40 items', 'Photo gallery, up to 30 photos'],
-      es: ['Todo lo de Negocio, más:', 'Hasta 8 páginas', 'Dos idiomas, traducción incluida', 'Menú o catálogo, hasta 40 productos', 'Galería de fotos, hasta 30 fotos'],
+      en: ['Everything in Business, plus:', 'Up to 8 pages', 'Two languages, translation included', '4 rounds of changes'],
+      es: ['Todo lo de Negocio, más:', 'Hasta 8 páginas', 'Dos idiomas, traducción incluida', '4 rondas de cambios'],
     },
   },
 ];
@@ -185,27 +185,33 @@ export const packages: Package[] = [
 /** Optional add-ons, available with any package. `from`: the price is a starting price. */
 export type Addon = { id: string; name: T; detail: T; price: number; from?: boolean };
 export const addons: Addon[] = [
-  { id: 'quiz', price: 3999,
-    name: { en: 'Help customers choose', es: 'Ayudar al cliente a elegir' },
-    detail: { en: 'A short quiz that recommends a product, service or plan.', es: 'Un cuestionario corto que recomienda un producto, servicio o plan.' } },
-  { id: 'estimator', price: 4999,
-    name: { en: 'Offer an interactive quote', es: 'Ofrecer un cotizador interactivo' },
-    detail: { en: 'A price estimator with up to 5 options set by your business.', es: 'Un cotizador con hasta 5 variables definidas por tu negocio.' } },
+  { id: 'page', price: 2999,
+    name: { en: 'Extra page', es: 'Página extra' },
+    detail: { en: 'One more page for anything you want to show.', es: 'Una página más para lo que quieras mostrar.' } },
+  { id: 'language', price: 3999,
+    name: { en: 'Extra language', es: 'Idioma extra' },
+    detail: { en: 'Your site in one more language, translation included.', es: 'Tu sitio en un idioma más, con la traducción incluida.' } },
+  { id: 'copy', price: 2499,
+    name: { en: 'I write your text', es: 'Redacción de textos' },
+    detail: { en: 'I write the text for your site, so you only have to approve it.', es: 'Escribo los textos de tu sitio; tú solo los apruebas.' } },
+  { id: 'form', price: 1999,
+    name: { en: 'Custom form', es: 'Formulario a la medida' },
+    detail: { en: 'A form for requests, bookings or signups, sent to your email.', es: 'Un formulario para solicitudes, reservas o registros, que llega a tu correo.' } },
   { id: 'payments', price: 2249,
     name: { en: 'Accept online payments', es: 'Aceptar pagos en línea' },
-    detail: { en: 'Up to 3 payment links, using your payment provider.', es: 'Hasta 3 enlaces de pago con tu proveedor de pagos.' } },
-  { id: 'newsletter', price: 1749,
-    name: { en: 'Collect email subscribers', es: 'Captar suscriptores por correo' },
-    detail: { en: 'A signup form connected to your mailing list.', es: 'Un formulario de registro conectado a tu lista de correo.' } },
+    detail: { en: 'Payment links or buttons, using your payment provider.', es: 'Enlaces o botones de pago con tu proveedor de pagos.' } },
   { id: 'integration', price: 2999, from: true,
-    name: { en: 'Connect my site to another tool', es: 'Conectar mi web con otra herramienta' },
-    detail: { en: 'One tool, such as Google Sheets or a CRM.', es: 'Una herramienta, como Google Sheets o un CRM.' } },
+    name: { en: 'Connect another tool', es: 'Conectar mi web con otra herramienta' },
+    detail: { en: 'Link your site to a tool you already use, like Google Sheets.', es: 'Conecta tu sitio con una herramienta que ya usas, como Google Sheets.' } },
   { id: 'migration', price: 2249,
-    name: { en: 'Move my current content', es: 'Migrar mi contenido actual' },
-    detail: { en: 'Content from up to 5 existing pages or documents.', es: 'Contenido de hasta 5 páginas o documentos existentes.' } },
+    name: { en: 'Move your current content', es: 'Migrar mi contenido actual' },
+    detail: { en: 'Bring over the text and images from your current site or documents.', es: 'Paso los textos e imágenes de tu sitio actual o tus documentos.' } },
   { id: 'tracking', price: 2749,
-    name: { en: 'Measure clicks and requests', es: 'Medir clics y solicitudes' },
-    detail: { en: 'Track up to 3 actions, such as WhatsApp clicks, call clicks or form submissions.', es: 'Mide hasta 3 acciones, como clics a WhatsApp, clics para llamar o envíos de formulario.' } },
+    name: { en: 'Measure visits and clicks', es: 'Medir visitas y clics' },
+    detail: { en: 'See how many people visit and what they click.', es: 'Mira cuánta gente te visita y qué toca.' } },
+  { id: 'custom', price: 4999, from: true,
+    name: { en: 'Custom feature', es: 'Función a la medida' },
+    detail: { en: 'Something your site needs that is not on this list.', es: 'Algo que tu sitio necesita y que no está en esta lista.' } },
 ];
 
 export const rd = (n: number) => `RD$${n.toLocaleString('en-US')}`;
