@@ -120,3 +120,17 @@ p { margin: 0; }
   html { scrollbar-width: thin; scrollbar-color: var(--sea) var(--mist); }
 }
 @media (forced-colors: active) { ::-webkit-scrollbar-thumb { background: CanvasText; } }
+
+/* Custom scrollbar (src/scripts/scrollbar.ts), on mouse/trackpad devices only: the native bar is hidden. */
+html.custom-sb { scrollbar-width: none; }
+html.custom-sb::-webkit-scrollbar { display: none; width: 0; }
+.sbar { position: fixed; z-index: 60; top: 4px; bottom: 4px; right: 2px; width: 14px; }
+.sthumb {
+  position: absolute; top: 0; left: 3px; width: 8px; border-radius: 999px; cursor: grab;
+  background: linear-gradient(180deg, var(--sea), #7ee8c8 55%, var(--sun));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0 14px -2px rgb(45 212 191 / 0.45);
+  opacity: .78; transition: opacity .2s, left .2s, width .2s; will-change: transform;
+}
+.sbar:hover .sthumb, .sb-drag .sthumb { opacity: 1; left: 2px; width: 10px; }
+.sb-drag, .sb-drag * { cursor: grabbing !important; user-select: none; }
+@media (forced-colors: active) { .sthumb { background: CanvasText; } }

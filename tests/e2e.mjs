@@ -298,6 +298,34 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   check('drop-in: without JavaScript everything is visible', await pg.$$eval('.drop', (es) => es.every((e) => getComputedStyle(e).opacity === '1')));
   await pg.close();
 }
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL); await pg.waitForTimeout(300);
+  check('scrollbar: our handle replaces the native bar on desktop', (await pg.locator('.sbar .sthumb').count()) === 1 && (await pg.evaluate(() => document.documentElement.classList.contains('custom-sb'))));
+  const box = () => pg.locator('.sthumb').boundingBox();
+  check('scrollbar: handle starts at the top', (await box()).y <= 6);
+  await pg.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await pg.waitForTimeout(900);
+  const b = await box();
+  check('scrollbar: handle reaches the bottom', Math.abs(b.y + b.height - 896) <= 3, JSON.stringify(b));
+  const sy = () => pg.$eval('.sthumb', (t) => new DOMMatrix(getComputedStyle(t).transform).d);
+  await pg.mouse.move(700, 450); await pg.mouse.wheel(0, 400); await pg.waitForTimeout(60);
+  const squashed = await sy();
+  check('scrollbar: pushing past the bottom squishes the handle', squashed < 0.97, String(squashed));
+  await pg.waitForTimeout(1500);
+  check('scrollbar: the handle springs back to its shape', Math.abs((await sy()) - 1) < 0.01);
+  const t = await box();
+  await pg.mouse.move(t.x + t.width / 2, t.y + t.height / 2); await pg.mouse.down();
+  await pg.mouse.move(t.x + t.width / 2, 450, { steps: 8 }); await pg.mouse.up(); await pg.waitForTimeout(200);
+  const frac = await pg.evaluate(() => scrollY / (document.documentElement.scrollHeight - innerHeight));
+  check('scrollbar: dragging the handle scrolls the page', frac > 0.3 && frac < 0.7, String(frac));
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await pg.goto(URL); await pg.waitForTimeout(300);
+  check('scrollbar: phones keep their native scrollbar', (await pg.locator('.sbar').count()) === 0);
+  await pg.close();
+}
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);
