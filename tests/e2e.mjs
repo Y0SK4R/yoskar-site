@@ -335,13 +335,13 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   await pg.locator('#pricing .pkg').nth(1).click();
   await pg.locator('#pricing .addon', { hasText: 'Aceptar pagos en línea' }).click();
   await pg.locator('#pricing .addon', { hasText: 'Captar suscriptores por correo' }).click();
-  check('calculator: package plus add-ons adds up (27,999 + 3,000 + 2,500)', (await total()).trim() === 'RD$33,499', await total());
+  check('calculator: package plus add-ons adds up (24,999 + 3,000 + 2,500)', (await total()).trim() === 'RD$30,499', await total());
   await pg.locator('#pricing .addon', { hasText: 'Conectar mi web' }).click();
-  check('calculator: a "desde" add-on turns the total into a starting price', (await total()).trim() === 'desde RD$37,499', await total());
+  check('calculator: a "desde" add-on turns the total into a starting price', (await total()).trim() === 'desde RD$34,499', await total());
   await pg.locator('#pricing .addon', { hasText: 'Captar suscriptores' }).click();
-  check('calculator: unticking an add-on takes it off', (await total()).trim() === 'desde RD$34,999', await total());
+  check('calculator: unticking an add-on takes it off', (await total()).trim() === 'desde RD$31,999', await total());
   const href = decodeURIComponent(await pg.locator('#pricing [data-quote]').getAttribute('href'));
-  check('calculator: the WhatsApp quote carries the package, add-ons and estimate', href.startsWith('https://wa.me/18299803707?text=') && href.includes('Negocio (RD$27,999)') && href.includes('Aceptar pagos en línea (RD$3,000)') && href.includes('desde RD$34,999') && !href.includes('Captar'), href);
+  check('calculator: the WhatsApp quote carries the package, add-ons and estimate', href.startsWith('https://wa.me/18299803707?text=') && href.includes('Negocio (RD$24,999)') && href.includes('Aceptar pagos en línea (RD$3,000)') && href.includes('desde RD$31,999') && !href.includes('Captar'), href);
   await pg.locator('#pricing input[name="pkg"]').first().focus(); await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(100);
   check('calculator: packages can be picked with the keyboard', (await pg.locator('#pricing input[name="pkg"]:checked').getAttribute('value')) === 'business');
   await pg.close();

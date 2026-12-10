@@ -167,14 +167,14 @@ export const packages: Package[] = [
     },
   },
   {
-    id: 'business', name: { en: 'Business', es: 'Negocio' }, price: 27999, renew: 6000,
+    id: 'business', name: { en: 'Business', es: 'Negocio' }, price: 24999, renew: 6000,
     items: {
       en: ['Up to 4 pages', 'Google Maps and a contact form', 'Basic Google setup', 'Designed for phones first', '3 rounds of changes'],
       es: ['Hasta 4 páginas', 'Google Maps y formulario de contacto', 'Configuración básica en Google', 'Pensado primero para el celular', '3 rondas de cambios'],
     },
   },
   {
-    id: 'pro', name: { en: 'Pro', es: 'Pro' }, price: 39999, renew: 8000,
+    id: 'pro', name: { en: 'Pro', es: 'Pro' }, price: 34999, renew: 8000,
     items: {
       en: ['Up to 8 pages', 'Two languages', 'Menu or product catalogue', 'Photo gallery', '3 rounds of changes'],
       es: ['Hasta 8 páginas', 'Dos idiomas', 'Menú o catálogo de productos', 'Galería de fotos', '3 rondas de cambios'],

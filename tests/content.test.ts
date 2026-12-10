@@ -114,7 +114,7 @@ describe('faq', () => {
 
 describe('pricing', () => {
   it('uses the Option C package prices', () => {
-    expect(packages.map((p) => [p.id, p.price, p.renew])).toEqual([['starter', 17999, 6000], ['business', 27999, 6000], ['pro', 39999, 8000]]);
+    expect(packages.map((p) => [p.id, p.price, p.renew])).toEqual([['starter', 17999, 6000], ['business', 24999, 6000], ['pro', 34999, 8000]]);
   });
   it('has the seven add-ons with the exact Spanish labels and prices', () => {
     expect(addons.map((a) => [a.name.es, a.price, !!a.from])).toEqual([
