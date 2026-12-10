@@ -99,8 +99,8 @@ describe('faq', () => {
     for (const f of faq) { expect(f.q.en).toMatch(/\?$/); expect(f.q.es).toMatch(/¿.*\?$/); }
   });
   it('shows the public starting price and never the private minimum', () => {
-    expect(faq[0].a.en).toContain('RD$18,000');
-    expect(faq[0].a.es).toContain('RD$18,000');
+    expect(faq[0].a.en).toContain('RD$17,899');
+    expect(faq[0].a.es).toContain('RD$17,899');
     expect(JSON.stringify({ faq, ui })).not.toMatch(/10,000|10\.000|10000/);
   });
   it('promises no turnaround time or guarantee', () => {
@@ -114,7 +114,7 @@ describe('faq', () => {
 
 describe('pricing', () => {
   it('uses the Option C package prices', () => {
-    expect(packages.map((p) => [p.id, p.price, p.renew])).toEqual([['starter', 18000, 6000], ['business', 28000, 6000], ['pro', 43000, 8000]]);
+    expect(packages.map((p) => [p.id, p.price, p.renew])).toEqual([['starter', 17899, 6000], ['business', 27999, 6000], ['pro', 39999, 8000]]);
   });
   it('has the seven add-ons with the exact Spanish labels and prices', () => {
     expect(addons.map((a) => [a.name.es, a.price, !!a.from])).toEqual([

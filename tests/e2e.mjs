@@ -248,7 +248,7 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
   check('FAQ opens with the keyboard', (await pg.locator('#faq details').nth(1).getAttribute('open')) !== null);
   const ld = await pg.$eval('#faq script[type="application/ld+json"]', (s) => s.textContent);
   let parsed = null; try { parsed = JSON.parse(ld); } catch {}
-  check('FAQ JSON-LD parses and lists every question', parsed?.['@type'] === 'FAQPage' && parsed.mainEntity.length === 7 && parsed.mainEntity[0].acceptedAnswer.text.includes("I'll") && parsed.mainEntity[0].acceptedAnswer.text.includes('RD$18,000'));
+  check('FAQ JSON-LD parses and lists every question', parsed?.['@type'] === 'FAQPage' && parsed.mainEntity.length === 7 && parsed.mainEntity[0].acceptedAnswer.text.includes("I'll") && parsed.mainEntity[0].acceptedAnswer.text.includes('RD$17,899'));
   check('page never shows the private minimum price', !(await pg.locator('body').innerText()).match(/10,000|10\.000/));
   check('dock still has four sections and a language switch', (await pg.locator('.dock a').count()) === 5);
   await pg.close();
@@ -329,19 +329,19 @@ check('no language box in the hero', (await desk.locator('.hero .langs').count()
 {
   const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await pg.goto(URL + 'es/'); await pg.waitForTimeout(300);
-  const total = () => pg.locator('#pricing .sum-total').innerText();
-  check('calculator: Inicial is picked and the total starts at RD$18,000', (await total()).trim() === 'RD$18,000');
+  const total = () => pg.$eval('#pricing .sum-total', (o) => (o.querySelector('.sum-from').hidden ? '' : o.querySelector('.sum-from').textContent) + o.querySelector('.sum-n').textContent);
+  check('calculator: Inicial is picked and the total starts at RD$17,899', (await total()).trim() === 'RD$17,899', await total());
   check('calculator: seven add-ons with the Spanish labels', (await pg.locator('#pricing .addon').count()) === 7 && (await pg.locator('#pricing .addon-name').first().innerText()) === 'Ayudar al cliente a elegir');
   await pg.locator('#pricing .pkg').nth(1).click();
   await pg.locator('#pricing .addon', { hasText: 'Aceptar pagos en línea' }).click();
   await pg.locator('#pricing .addon', { hasText: 'Captar suscriptores por correo' }).click();
-  check('calculator: package plus add-ons adds up (28,000 + 3,000 + 2,500)', (await total()).trim() === 'RD$33,500', await total());
+  check('calculator: package plus add-ons adds up (27,999 + 3,000 + 2,500)', (await total()).trim() === 'RD$33,499', await total());
   await pg.locator('#pricing .addon', { hasText: 'Conectar mi web' }).click();
-  check('calculator: a "desde" add-on turns the total into a starting price', (await total()).trim() === 'desde RD$37,500', await total());
+  check('calculator: a "desde" add-on turns the total into a starting price', (await total()).trim() === 'desde RD$37,499', await total());
   await pg.locator('#pricing .addon', { hasText: 'Captar suscriptores' }).click();
-  check('calculator: unticking an add-on takes it off', (await total()).trim() === 'desde RD$35,000', await total());
+  check('calculator: unticking an add-on takes it off', (await total()).trim() === 'desde RD$34,999', await total());
   const href = decodeURIComponent(await pg.locator('#pricing [data-quote]').getAttribute('href'));
-  check('calculator: the WhatsApp quote carries the package, add-ons and estimate', href.startsWith('https://wa.me/18299803707?text=') && href.includes('Negocio (RD$28,000)') && href.includes('Aceptar pagos en línea (RD$3,000)') && href.includes('desde RD$35,000') && !href.includes('Captar'), href);
+  check('calculator: the WhatsApp quote carries the package, add-ons and estimate', href.startsWith('https://wa.me/18299803707?text=') && href.includes('Negocio (RD$27,999)') && href.includes('Aceptar pagos en línea (RD$3,000)') && href.includes('desde RD$34,999') && !href.includes('Captar'), href);
   await pg.locator('#pricing input[name="pkg"]').first().focus(); await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(100);
   check('calculator: packages can be picked with the keyboard', (await pg.locator('#pricing input[name="pkg"]:checked').getAttribute('value')) === 'business');
   await pg.close();
@@ -408,6 +408,19 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   const hits = [];
   for (const fx of [0.15, 0.4, 0.6, 0.85]) for (const fy of [0.3, 0.6]) hits.push(await pg.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.bubble'), [r.x + r.w * fx, r.y + r.h * fy]));
   check('name: no bubble can be grabbed through the name', hits.every((h) => !h), JSON.stringify(hits));
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL); await pg.waitForTimeout(300);
+  const shown = () => pg.$eval('#pricing .odo', (o) => [...o.children].map((c) => c.classList.contains('wheel') ? Math.round(-new DOMMatrix(getComputedStyle(c.firstElementChild).transform).m42 / parseFloat(getComputedStyle(c).fontSize)) % 10 : c.textContent).join(''));
+  check('total odometer: waits at 0 until you scroll to it', (await shown()) === 'RD$00,000', await shown());
+  await pg.locator('#pricing .sum').evaluate((e) => e.scrollIntoView({ block: 'center' })); await pg.waitForTimeout(2000);
+  check('total odometer: rolls up to the package price', (await shown()) === 'RD$17,899', await shown());
+  await pg.locator('#pricing .addon').first().click(); await pg.waitForTimeout(300);
+  const mid = await shown();
+  await pg.waitForTimeout(1000);
+  check('total odometer: rolls to the new total when an add-on is ticked', mid !== 'RD$22,899' && (await shown()) === 'RD$22,899', mid + ' -> ' + (await shown()));
   await pg.close();
 }
 await browser.close(); server.close();

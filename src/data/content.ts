@@ -160,21 +160,21 @@ export const skills: Skill[] = [
 export type Package = { id: 'starter' | 'business' | 'pro'; name: T; price: number; renew: number; items: Record<Lang, string[]> };
 export const packages: Package[] = [
   {
-    id: 'starter', name: { en: 'Starter', es: 'Inicial' }, price: 18000, renew: 6000,
+    id: 'starter', name: { en: 'Starter', es: 'Inicial' }, price: 17899, renew: 6000,
     items: {
       en: ['One page, up to 4 sections', 'Layout made for your business', 'Designed for phones first', 'WhatsApp button', '2 rounds of changes'],
       es: ['Una página, hasta 4 secciones', 'Diseño hecho para tu negocio', 'Pensado primero para el celular', 'Botón de WhatsApp', '2 rondas de cambios'],
     },
   },
   {
-    id: 'business', name: { en: 'Business', es: 'Negocio' }, price: 28000, renew: 6000,
+    id: 'business', name: { en: 'Business', es: 'Negocio' }, price: 27999, renew: 6000,
     items: {
       en: ['Up to 4 pages', 'Google Maps and a contact form', 'Basic Google setup', 'Designed for phones first', '3 rounds of changes'],
       es: ['Hasta 4 páginas', 'Google Maps y formulario de contacto', 'Configuración básica en Google', 'Pensado primero para el celular', '3 rondas de cambios'],
     },
   },
   {
-    id: 'pro', name: { en: 'Pro', es: 'Pro' }, price: 43000, renew: 8000,
+    id: 'pro', name: { en: 'Pro', es: 'Pro' }, price: 39999, renew: 8000,
     items: {
       en: ['Up to 8 pages', 'Two languages', 'Menu or product catalogue', 'Photo gallery', '3 rounds of changes'],
       es: ['Hasta 8 páginas', 'Dos idiomas', 'Menú o catálogo de productos', 'Galería de fotos', '3 rondas de cambios'],
@@ -217,8 +217,8 @@ export const faq: Faq[] = [
   {
     q: { en: 'How much does a website for my business cost?', es: '¿Cuánto cuesta una página web para mi negocio?' },
     a: {
-      en: "A custom one-page site starts at RD$18,000, and that includes the first year of hosting and small changes. You get up to four sections, a layout made for your business, a design that works well on phones, a WhatsApp button and two rounds of changes. Bigger sites and extras are in the price calculator above. I'll send you the final price with your quote.",
-      es: 'Un sitio de una página hecho a la medida empieza desde RD$18,000, e incluye el primer año de hospedaje y cambios pequeños. Tienes hasta cuatro secciones, un diseño pensado para tu negocio y para el celular, un botón de WhatsApp y dos rondas de cambios. Los sitios más grandes y los extras están en la calculadora de precios de arriba. El precio final te lo envío con tu cotización.',
+      en: "A custom one-page site starts at RD$17,899, and that includes the first year of hosting and small changes. You get up to four sections, a layout made for your business, a design that works well on phones, a WhatsApp button and two rounds of changes. Bigger sites and extras are in the price calculator above. I'll send you the final price with your quote.",
+      es: 'Un sitio de una página hecho a la medida empieza desde RD$17,899, e incluye el primer año de hospedaje y cambios pequeños. Tienes hasta cuatro secciones, un diseño pensado para tu negocio y para el celular, un botón de WhatsApp y dos rondas de cambios. Los sitios más grandes y los extras están en la calculadora de precios de arriba. El precio final te lo envío con tu cotización.',
     },
   },
   {
@@ -252,8 +252,8 @@ export const faq: Faq[] = [
   {
     q: { en: 'How do I change my photos, prices or hours later?', es: '¿Cómo cambio mis fotos, precios u horarios después?' },
     a: {
-      en: "Just send me the change on WhatsApp and I'll update it for you. While your yearly plan is active, small changes like a new photo, a price or your hours are included: up to two a month.",
-      es: 'Solo mándame el cambio por WhatsApp y yo lo actualizo. Mientras tu plan anual esté activo, los cambios pequeños, como una foto nueva, un precio o tu horario, están incluidos: hasta dos al mes.',
+      en: "Just send me the change on WhatsApp and I'll update it for you. While your yearly plan is active, small changes like a new photo, a price or your hours are included: one a month.",
+      es: 'Solo mándame el cambio por WhatsApp y yo lo actualizo. Mientras tu plan anual esté activo, los cambios pequeños, como una foto nueva, un precio o tu horario, están incluidos: uno al mes.',
     },
   },
   {

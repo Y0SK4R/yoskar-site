@@ -40,7 +40,7 @@ const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price
     </fieldset>
     <div class="sum drop">
       <p class="sum-label">{t.total}</p>
-      <output class="sum-total" name="total" aria-live="polite"><span class="sum-from" hidden>{t.from} </span><span class="sum-n">{rd(first.price)}</span></output>
+      <output class="sum-total" name="total" aria-live="polite"><span class="sum-from" hidden>{t.from} </span><span class="sum-n sr-only">{rd(first.price)}</span><span class="odo" aria-hidden="true">{rd(first.price)}</span></output>
       <p class="sum-note">{t.totalNote}</p>
       <a class="btn btn-solid ext" data-quote href={`${contact.whatsapp.url}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener">{t.askQuote}<span class="sr-only"> {t.newTab}</span></a>
     </div>
@@ -49,7 +49,21 @@ const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price
 
 <script>
   import { rd } from '../data/content';
+  import { createOdometer } from '../scripts/odometer';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll<HTMLFormElement>('[data-calc]').forEach((form) => {
+    // the total rolls like the YouTube numbers: up from 0 the first time it comes into view,
+    // then from the old amount to the new one whenever the selection changes
+    const odoEl = form.querySelector<HTMLElement>('.odo')!;
+    const first = Number(form.querySelector<HTMLInputElement>('input[name="pkg"]:checked')!.dataset.price);
+    // fixed width (5 wheels: every total is at least RD$17,899), so the number never grows wider mid-roll
+    const pad = (n: number) => 'RD$' + String(Math.max(0, n)).padStart(5, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const odo = createOdometer(odoEl, pad, calm ? first : 0);
+    let seen = calm;
+    if (!calm) new IntersectionObserver((es, io) => {
+      if (es.some((e) => e.isIntersecting)) { seen = true; io.disconnect(); odo.rollTo(current(), 1400); }
+    }, { rootMargin: '0px 0px -15% 0px' }).observe(odoEl);
+    let current = () => first;
     const t = JSON.parse(form.dataset.t!);
     const fromEl = form.querySelector<HTMLElement>('.sum-from')!;
     const nEl = form.querySelector<HTMLElement>('.sum-n')!;
@@ -61,6 +75,8 @@ const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price
       const isFrom = picked.some((a) => a.dataset.from);
       fromEl.hidden = !isFrom;
       nEl.textContent = rd(total);
+      current = () => total;
+      if (seen) odo.rollTo(total, calm ? 0 : 900);
       const lines = [t.msg, `${t.pkg}: ${pkg.dataset.name} (${rd(Number(pkg.dataset.price))})`];
       if (picked.length) lines.push(`${t.addons}: ${picked.map((a) => `${a.dataset.name} (${a.dataset.from ? t.from + ' ' : ''}${rd(Number(a.dataset.price))})`).join(', ')}`);
       lines.push(`${t.total}: ${isFrom ? t.from + ' ' : ''}${rd(total)}`);
@@ -114,6 +130,18 @@ const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price
   .sum-label { margin: 0; color: var(--muted); font-weight: 600; }
   .sum-total { font-family: var(--display); font-weight: 800; font-size: clamp(2.25rem, 8vw, 3.25rem); line-height: 1; color: var(--sun); }
   .sum-from { font-size: .5em; color: var(--muted); }
+  /* odometer wheels, styled like the YouTube counters: top-lit gold, sharp at rest */
+  .odo { display: inline-flex; align-items: flex-start; font-variant-numeric: tabular-nums;
+    filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.4)) drop-shadow(0 12px 18px rgb(0 0 0 / 0.5)); }
+  .odo :global(.wheel) { display: inline-block; height: 1em; padding-block: .1em; margin-block: -.1em; overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, #000 .1em, #000 calc(100% - .1em), transparent);
+    mask-image: linear-gradient(transparent, #000 .1em, #000 calc(100% - .1em), transparent); }
+  .odo :global(.strip) { display: flex; flex-direction: column; will-change: transform; }
+  .odo :global(.strip span), .odo :global(.sep) { display: block; height: 1em; line-height: 1em; text-align: center;
+    background: linear-gradient(180deg, #fff1b8 0%, #ffd447 42%, #e9a91c 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .odo :global(.sep) { display: inline-block; }
+  @media (forced-colors: active) { .odo :global(.strip span), .odo :global(.sep) { color: CanvasText; background: none; } }
   .sum-note { margin: 0; color: var(--muted); font-size: .875rem; max-width: 52ch; }
   @media (max-width: 759px) { .sum .btn { width: 100%; margin-top: 6px; } }
   @media (forced-colors: active) { .pkg:has(input:checked) { outline: 3px solid Highlight; } }
