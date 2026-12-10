@@ -31,7 +31,7 @@ const parts = chars.map((c) => (/\d/.test(c) ? { digit: true, place: --place } :
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   @media (forced-colors: active) { .strip span, .sep { color: CanvasText; background: none; } }
-  .strip { display: flex; flex-direction: column; will-change: transform;
+  .strip { display: flex; flex-direction: column;
     /* final digit position set from the server render; the script takes over */
     transform: translateY(calc(var(--pos, 0) * -1em)); }
   .strip span { display: block; height: 1em; line-height: 1em; text-align: center; }

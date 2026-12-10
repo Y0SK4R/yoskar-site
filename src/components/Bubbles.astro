@@ -12,7 +12,7 @@ const list = platforms.map((p, i) => ({ ...p, i })).filter((p) => p.depth === de
       title={p.name}
       style={`--x:${p.x}%;--y:${p.y}%;--px:${p.phone[0]}%;--py:${p.phone[1]}%;--s:${p.size};--c:${p.color};--ink:${p.ink};--d:${6 + (p.i % 4) * 1.3}s;--delay:${-p.i * 0.9}s`}
     >
-      <svg viewBox="0 0 24 24" focusable="false"><path d={logos[p.logo]} /></svg>
+      <span class="ball"><svg viewBox="0 0 24 24" focusable="false"><path d={logos[p.logo]} /></svg></span>
     </span>
   ))}
 </div>
@@ -26,8 +26,15 @@ const list = platforms.map((p, i) => ({ ...p, i })).filter((p) => p.depth === de
     --k: 0.5;                                   /* phone scale */
     position: absolute; left: var(--px); top: var(--py);
     width: calc(var(--s) * var(--k) * 1px); aspect-ratio: 1; border-radius: 50%;
-    display: grid; place-items: center;
     transform: translate(-50%, -50%);
+    animation: bob var(--d) ease-in-out var(--delay) infinite;
+  }
+  /* The look lives on an inner element. The outer .bubble is the moving layer (the script sets its
+     transform every frame); the shading, shadows and the back-layer blur below are painted once into
+     that layer and simply carried along, instead of being re-filtered on every frame. */
+  .ball {
+    position: absolute; inset: 0; border-radius: 50%;
+    display: grid; place-items: center;
     /* sphere: sharp specular hotspot, soft sheen, window reflection low on the far side,
        rim light wrapping round from a light behind, and body falloff to a dark terminator */
     background:
@@ -47,10 +54,10 @@ const list = platforms.map((p, i) => ({ ...p, i })).filter((p) => p.depth === de
       /* backlight: a soft halo of the bubble's own colour behind it */
       0 calc(var(--s) * var(--k) * -0.06px) calc(var(--s) * var(--k) * 0.7px) calc(var(--s) * var(--k) * 0.02px) color-mix(in oklab, var(--c), transparent 55%),
       0 0 calc(var(--s) * var(--k) * 1.6px) calc(var(--s) * var(--k) * 0.1px) color-mix(in oklab, var(--c), transparent 82%);
-    animation: bob var(--d) ease-in-out var(--delay) infinite;
   }
   .bubble svg { width: 46%; height: 46%; fill: var(--ink); filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35)) drop-shadow(0 -1px 0 rgb(255 255 255 / 0.18)); }
-  .bubble.back { filter: blur(1.4px) saturate(0.85) brightness(0.8); opacity: 0.85; }
+  .bubble.back { opacity: 0.85; }
+  .bubble.back .ball { filter: blur(1.4px) saturate(0.85) brightness(0.8); }
 
   @media (min-width: 760px) { .bubble { --k: 0.8; } }
   @media (min-width: 1100px) { .bubble { --k: 1; left: var(--x); top: var(--y); } }

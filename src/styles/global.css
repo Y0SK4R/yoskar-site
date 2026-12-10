@@ -163,3 +163,8 @@ html.custom-sb::-webkit-scrollbar { display: none; width: 0; }
   :where(p, dd) a:not(.btn):not(.more) { transition: color .2s, text-underline-offset .25s cubic-bezier(.2, .9, .25, 1.35), text-decoration-thickness .25s; }
   :where(p, dd) a:not(.btn):not(.more):hover { text-underline-offset: 6px; text-decoration-thickness: 2px; }
 }
+
+/* Lite mode (set by perf-guard on slow / power-saving devices): same look, cheaper GPU work */
+html.lite .dock { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgb(5 13 20 / 0.94) !important; }
+html.lite .bubble.back .ball { filter: none !important; opacity: 0.8; }
+html.lite .glow { animation-play-state: paused !important; }
