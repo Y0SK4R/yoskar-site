@@ -155,8 +155,8 @@ export const faq: Faq[] = [
   {
     q: { en: 'Do I have to pay anything every year?', es: '¿Tengo que pagar algo cada año?' },
     a: {
-      en: "Your domain name (like yourbusiness.com) renews every year, usually for about US$10 to 20. If you'd like me to take care of the hosting and keep your site online, I also offer a yearly plan. Its price comes with your quote.",
-      es: 'Tu dominio (como tunegocio.com) se renueva cada año, normalmente por unos US$10 a 20. Si quieres que yo me encargue del hospedaje y mantenga tu sitio en línea, también ofrezco un plan anual. Su precio va en tu cotización.',
+      en: "Your domain name (like yourbusiness.com) renews every year. Its price depends on the name and the ending you pick, so I'll check it and include it in your quote. If you'd like me to take care of the hosting and keep your site online, I also offer a yearly plan. Its price comes with your quote.",
+      es: 'Tu dominio (como tunegocio.com) se renueva cada año. Su precio depende del nombre y de la terminación que elijas, así que lo reviso y lo incluyo en tu cotización. Si quieres que yo me encargue del hospedaje y mantenga tu sitio en línea, también ofrezco un plan anual. Su precio va en tu cotización.',
     },
   },
   {

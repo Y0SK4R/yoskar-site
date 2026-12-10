@@ -11,7 +11,7 @@ Every option below keeps RD$15,000 as the public entry price, so the FAQ stays t
 
 | Cost | Amount |
 |---|---|
-| Domain (.com) | About US$12 a year (RD$750–1,000) |
+| Domain | Varies with the name and ending: many .com names are about US$10–15 a year, but premium names and some endings cost much more. Check each one before quoting. |
 | Hosting on a free plan that allows business sites, such as Cloudflare Pages | Nothing |
 | Vercel Pro, which you'd need for business sites on Vercel | US$20 a month for your account. That covers all your clients, so it gets cheaper per client as you add more. |
 
@@ -28,7 +28,7 @@ The client pays once for the site. After that, a yearly plan is optional.
 | **Pro** | RD$40,000 | Up to 8 pages, two languages, a menu or product catalogue they can browse, a photo gallery, 3 rounds of changes |
 
 **Yearly plan, "Care": RD$6,000 a year (RD$500 a month)**
-- Covers hosting, keeping the site online, and the domain renewal (you pay the domain out of this).
+- Covers hosting and keeping the site online. The domain renewal is billed separately at its real price, because domain prices vary too much to include in a flat fee.
 - Includes small changes such as photos, prices and hours. Up to 2 a month, done within 2 working days.
 - Without the plan: the client renews their own domain, and changes cost RD$500 each.
 
@@ -47,7 +47,7 @@ The client pays a small setup fee and then a monthly fee, with a 12-month minimu
 | **Start** | RD$5,000 | RD$1,500 | RD$23,000 |
 | **Business** | RD$8,000 | RD$2,500 | RD$38,000 |
 
-- Hosting, the domain and small changes are all included.
+- Hosting and small changes are included. The domain is billed at its real price.
 - After 12 months they can stay monthly, or buy the site outright for a set fee (for example RD$8,000).
 - If they stop paying, the site goes offline.
 
@@ -68,7 +68,7 @@ Option A's packages, but the yearly plan is included in the first year. After th
 **Why choose it:**
 - Clients get a fully cared-for first year, so there are no surprise bills.
 - You get paid upfront, and most clients simply renew.
-- The FAQ answer becomes simple: "The first year of hosting, domain and small changes is included. After that it's RD$6,000 a year if you want me to keep looking after it."
+- The FAQ answer becomes simple: "The first year of hosting and small changes is included. After that it's RD$6,000 a year if you want me to keep looking after it. Your domain is billed at its own price, which depends on the name."
 
 The catch: the public starting price becomes RD$18,000. If you'd rather keep RD$15,000 as the headline, use Option A.
 
