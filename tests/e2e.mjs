@@ -423,6 +423,16 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   check('total odometer: rolls to the new total when an add-on is ticked', mid !== 'RD$22,999' && (await shown()) === 'RD$22,999', mid + ' -> ' + (await shown()));
   await pg.close();
 }
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL + 'es/'); await settled(pg);
+  const btn = pg.locator('.hero .actions a', { hasText: 'Ver precios' });
+  check('hero: "Ver precios" button sits between the other two', (await pg.locator('.hero .actions a').nth(1).innerText()) === 'Ver precios');
+  await btn.click(); await pg.waitForTimeout(1800);
+  const top = await pg.$eval('#pricing', (e) => e.getBoundingClientRect().top);
+  check('hero: "Ver precios" takes you to the pricing section', top >= 0 && top < 140, String(top));
+  await pg.close();
+}
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);
