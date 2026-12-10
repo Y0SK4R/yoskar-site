@@ -103,3 +103,20 @@ p { margin: 0; }
   100% { opacity: 1; transform: perspective(700px) translate3d(0, 0, 0) rotateX(0); }
 }
 @media (prefers-reduced-motion: reduce) { .js-drop .drop:not(.in) { opacity: 1; } .js-drop .drop.in { animation: none; } }
+
+/* Scrollbar in the site's colours: a slim sea-to-sun thumb on a transparent track.
+   Chrome/Edge/Safari use the ::-webkit-scrollbar parts (they ignore them once scrollbar-color is set,
+   so the standard properties are given to Firefox only). */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--mist); }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--sea), #7ee8c8 55%, var(--sun));
+  border: 3px solid var(--mist); border-radius: 999px; min-height: 48px;
+}
+::-webkit-scrollbar-thumb:hover { border-width: 2px; }
+::-webkit-scrollbar-button { display: none; height: 0; }
+::-webkit-scrollbar-corner { background: var(--mist); }
+@supports (-moz-appearance: none) {
+  html { scrollbar-width: thin; scrollbar-color: var(--sea) var(--mist); }
+}
+@media (forced-colors: active) { ::-webkit-scrollbar-thumb { background: CanvasText; } }
