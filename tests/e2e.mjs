@@ -14,7 +14,11 @@ const server = createServer(async (req, res) => {
 }).listen(4399);
 const URL = 'http://localhost:4399/';
 // wait until every drop-in animation that has started is over, so layout checks see elements at rest
-const settled = (pg) => pg.waitForFunction(() => document.getAnimations().every((a) => a.animationName !== 'drop-in' || a.playState === 'finished'), null, { timeout: 5000 });
+// (first wait until the hero's drop-in has started: right after load there are no animations yet to wait for)
+const settled = async (pg) => {
+  await pg.waitForFunction(() => !document.documentElement.classList.contains('js-drop') || document.querySelector('.hero .drop.in'), null, { timeout: 5000 });
+  await pg.waitForFunction(() => document.getAnimations().every((a) => a.animationName !== 'drop-in' || a.playState === 'finished'), null, { timeout: 5000 });
+};
 
 let failed = 0;
 const check = (name, ok, info = '') => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' ' + info}`); if (!ok) failed++; };
@@ -86,7 +90,7 @@ for (const [label, pg] of [['phone', phone], ['tablet', tab], ['desktop', desk]]
   const front = [];
   for (const el of await pg.locator('.bubble.front').all()) front.push(await el.boundingBox());
   const hits = front.filter((f) => keep.some((k) => overlaps(f, k)));
-  check(`${label}: front bubbles never cover the role, intro or buttons`, hits.length === 0, JSON.stringify(hits));
+  check(`${label}: front bubbles never cover the role, intro or buttons`, hits.length === 0, JSON.stringify({ hits, keep }));
 }
 check('platform names available to screen readers', (await desk.locator('.hero [aria-label="Platforms I use"] li').count()) === 11);
 const about = await desk.locator('#about').innerText();
@@ -372,7 +376,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
 {
   const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await pg.goto(URL); await settled(pg);
-  const lift = async (sel) => { const el = pg.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await settled(pg); await pg.mouse.move(0, 0); await pg.waitForTimeout(400);
+  const lift = async (sel) => { const el = pg.locator(sel).first(); if (sel !== '.dock a') await el.evaluate((e) => e.scrollIntoView({ block: 'center' })); await pg.waitForTimeout(300); await settled(pg); await pg.mouse.move(0, 0); await pg.waitForTimeout(400);
     await el.hover(); await pg.waitForTimeout(450);
     const d = await el.evaluate((e) => -parseFloat((getComputedStyle(e).translate.split(' ')[1]) || '0'));
     await pg.mouse.move(0, 0); return d; };
@@ -447,6 +451,25 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   check('Pro: the WhatsApp quote marks included add-ons', href.includes('Idioma extra (incluido)') && href.includes('Formulario a la medida (RD$1,999)'), href);
   await pg.locator('#pricing .pkg').nth(1).click();
   check('Business: no add-ons are free', (await pg.locator('#pricing .addon .free:visible').count()) === 0 && (await pg.locator('#pricing .addon.is-free').count()) === 0 && (await total()).trim() === 'RD$36,495' && !(await pg.locator('#pricing .incl-hint').isVisible()), await total());
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL); await pg.locator('#contact').scrollIntoViewIfNeeded(); await pg.waitForTimeout(400);
+  check('ambient: glows sit on both sides of the contact section', await pg.$$eval('#contact .glow', (gs) => {
+    const xs = gs.map((g) => { const r = g.getBoundingClientRect(); return r.left + r.width / 2; });
+    return gs.length === 3 && xs.some((x) => x < innerWidth * 0.3) && xs.some((x) => x > innerWidth * 0.7);
+  }));
+  check('ambient: never blocks clicks', await pg.$eval('#contact .ambient', (a) => getComputedStyle(a).pointerEvents === 'none'));
+  check('ambient: no sideways scrolling', !(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
+  const t0 = await pg.$eval('#contact .g1', (g) => getComputedStyle(g).transform); await pg.waitForTimeout(1200);
+  check('ambient: the light drifts', (await pg.$eval('#contact .g1', (g) => getComputedStyle(g).transform)) !== t0);
+  await pg.close();
+}
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await pg.goto(URL); await pg.waitForTimeout(200);
+  check('ambient: still with reduced motion', await pg.$eval('#contact .g1', (g) => getComputedStyle(g).animationName === 'none'));
   await pg.close();
 }
 await browser.close(); server.close();
