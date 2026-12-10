@@ -433,6 +433,22 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   check('hero: "Ver precios" takes you to the pricing section', top >= 0 && top < 140, String(top));
   await pg.close();
 }
+{
+  const pg = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await pg.goto(URL + 'es/'); await pg.waitForTimeout(300);
+  const total = () => pg.$eval('#pricing .sum-total', (o) => (o.querySelector('.sum-from').hidden ? '' : o.querySelector('.sum-from').textContent) + o.querySelector('.sum-n').textContent);
+  await pg.locator('#pricing .pkg').nth(2).click();
+  check('Pro: the included add-ons hint shows', await pg.locator('#pricing .incl-hint').isVisible());
+  for (const name of ['Página extra', 'Idioma extra', 'Redacción de textos', 'Formulario a la medida']) await pg.locator('#pricing .addon', { hasText: name }).click();
+  // the three most expensive (3,999 + 2,999 + 2,499) are free; the form (1,999) is paid
+  check('Pro: three add-ons are free, the cheapest extra one is paid', (await total()).trim() === 'RD$36,998', await total());
+  check('Pro: the free add-ons are marked "Incluido"', (await pg.locator('#pricing .addon .free:visible').count()) === 3 && (await pg.locator('#pricing .addon.is-free').count()) === 3 && !(await pg.locator('#pricing .addon', { hasText: 'Formulario a la medida' }).evaluate((e) => e.classList.contains('is-free'))));
+  const href = decodeURIComponent(await pg.locator('#pricing [data-quote]').getAttribute('href'));
+  check('Pro: the WhatsApp quote marks included add-ons', href.includes('Idioma extra (incluido)') && href.includes('Formulario a la medida (RD$1,999)'), href);
+  await pg.locator('#pricing .pkg').nth(1).click();
+  check('Business: no add-ons are free', (await pg.locator('#pricing .addon .free:visible').count()) === 0 && (await pg.locator('#pricing .addon.is-free').count()) === 0 && (await total()).trim() === 'RD$36,495' && !(await pg.locator('#pricing .incl-hint').isVisible()), await total());
+  await pg.close();
+}
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS');
 process.exit(failed ? 1 : 0);

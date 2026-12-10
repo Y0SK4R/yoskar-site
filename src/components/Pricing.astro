@@ -13,13 +13,13 @@ const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price
   <h2 id="pricing-h" class="drop">{t.priceH}</h2>
   <p class="measure drop">{t.priceP}</p>
   <form class="calc" data-calc data-lang={lang} data-wa={contact.whatsapp.url}
-    data-t={JSON.stringify({ msg: t.quoteMsg, pkg: t.quotePkg, addons: t.quoteAddons, total: t.quoteTotal, from: t.from })}
+    data-t={JSON.stringify({ msg: t.quoteMsg, pkg: t.quotePkg, addons: t.quoteAddons, total: t.quoteTotal, from: t.from, incl: t.quoteIncluded, hint: t.includedHint })}
     onsubmit="return false">
     <fieldset class="pkgs">
       <legend>{t.pkgLegend}</legend>
       {packages.map((p, i) => (
         <label class="pkg drop">
-          <input type="radio" name="pkg" value={p.id} data-price={p.price} data-name={p.name[lang]} checked={i === 0} />
+          <input type="radio" name="pkg" value={p.id} data-price={p.price} data-name={p.name[lang]} data-included={p.included ?? 0} checked={i === 0} />
           <span class="pkg-head"><span class="pkg-name">{p.name[lang]}</span><span class="pkg-price">{rd(p.price)}</span></span>
           <span class="sr-only">{t.included}:</span>
           <ul>{p.items[lang].map((it) => <li class:list={{ lead: it.endsWith(':') }}>{it}</li>)}</ul>
@@ -29,12 +29,13 @@ const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price
     </fieldset>
     <fieldset class="addons">
       <legend>{t.addonsLegend}</legend>
+      <p class="incl-hint" aria-live="polite" hidden></p>
       {addons.map((a) => (
         <label class="addon drop">
           <input type="checkbox" name="addon" value={a.id} data-price={a.price} data-name={a.name[lang]} data-from={a.from ? '1' : undefined} />
           <span class="box" aria-hidden="true"></span>
           <span class="addon-text"><span class="addon-name">{a.name[lang]}</span><span class="addon-detail">{a.detail[lang]}</span></span>
-          <span class="addon-price">{a.from && <span class="from">{t.from} </span>}{rd(a.price)}</span>
+          <span class="addon-price"><span class="free" hidden>{t.includedTag}</span><span class="cost">{a.from && <span class="from">{t.from} </span>}{rd(a.price)}</span></span>
         </label>
       ))}
     </fieldset>
@@ -71,14 +72,25 @@ const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price
     const update = () => {
       const pkg = form.querySelector<HTMLInputElement>('input[name="pkg"]:checked')!;
       const picked = [...form.querySelectorAll<HTMLInputElement>('input[name="addon"]:checked')];
-      const total = Number(pkg.dataset.price) + picked.reduce((s, a) => s + Number(a.dataset.price), 0);
-      const isFrom = picked.some((a) => a.dataset.from);
+      // packages with included add-ons: the most expensive ones picked are free
+      const n = Number(pkg.dataset.included || 0);
+      const free = new Set([...picked].sort((a, b) => Number(b.dataset.price) - Number(a.dataset.price)).slice(0, n));
+      form.querySelectorAll<HTMLInputElement>('input[name="addon"]').forEach((a) => {
+        const row = a.closest('.addon')!;
+        row.querySelector<HTMLElement>('.free')!.hidden = !free.has(a);
+        row.classList.toggle('is-free', free.has(a));
+      });
+      const hint = form.querySelector<HTMLElement>('.incl-hint')!;
+      hint.hidden = !n; hint.textContent = n ? t.hint.replace('{n}', String(n)) : '';
+      const paid = picked.filter((a) => !free.has(a));
+      const total = Number(pkg.dataset.price) + paid.reduce((s, a) => s + Number(a.dataset.price), 0);
+      const isFrom = paid.some((a) => a.dataset.from);
       fromEl.hidden = !isFrom;
       nEl.textContent = rd(total);
       current = () => total;
       if (seen) odo.rollTo(total, calm ? 0 : 900);
       const lines = [t.msg, `${t.pkg}: ${pkg.dataset.name} (${rd(Number(pkg.dataset.price))})`];
-      if (picked.length) lines.push(`${t.addons}: ${picked.map((a) => `${a.dataset.name} (${a.dataset.from ? t.from + ' ' : ''}${rd(Number(a.dataset.price))})`).join(', ')}`);
+      if (picked.length) lines.push(`${t.addons}: ${picked.map((a) => `${a.dataset.name} (${free.has(a) ? t.incl : (a.dataset.from ? t.from + ' ' : '') + rd(Number(a.dataset.price))})`).join(', ')}`);
       lines.push(`${t.total}: ${isFrom ? t.from + ' ' : ''}${rd(total)}`);
       quote.href = `${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`;
     };
@@ -127,6 +139,10 @@ const msg = `${t.quoteMsg}\n${t.quotePkg}: ${first.name[lang]} (${rd(first.price
   .addon-detail { color: var(--muted); font-size: .875rem; }
   .addon-price { font-weight: 700; white-space: nowrap; color: var(--ink); }
   .from { font-weight: 400; color: var(--muted); }
+  .free { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .02em; padding: 3px 9px; border-radius: 999px; color: var(--on-sea, #04221d); background: var(--sea); }
+  .free[hidden], .incl-hint[hidden] { display: none; }
+  .addon.is-free .cost { display: none; }
+  .incl-hint { margin: 10px 0 2px; padding: 10px 14px; border-radius: 10px; font-size: .9rem; color: var(--ink); background: rgb(45 212 191 / 0.08); border: 1px solid rgb(45 212 191 / 0.3); grid-column: 1 / -1; }
   .sum { display: grid; gap: 8px; justify-items: start; padding: 22px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
   @media (min-width: 900px) { .sum { grid-template-columns: 1fr auto; align-items: center; column-gap: 24px; } .sum .btn { grid-column: 2; grid-row: 1 / span 3; } }
   .sum-label { margin: 0; color: var(--muted); font-weight: 600; }

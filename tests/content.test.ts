@@ -121,6 +121,9 @@ describe('pricing', () => {
     expect(starter.items.en).toContain('You provide the text and photos');
     expect(business.items.en[0]).toBe('Everything in Starter, plus:');
     expect(pro.items.en).toContain('Two languages, translation included');
+    expect(pro.items.en).toContain('3 add-ons of your choice included');
+    expect(pro.included).toBe(3);
+    expect(starter.included ?? 0).toBe(0); expect(business.included ?? 0).toBe(0);
     expect(JSON.stringify(packages)).not.toMatch(/menu|catalog|menú|catálogo/i);
     for (const p of packages) expect(p.items.es).toHaveLength(p.items.en.length);
   });

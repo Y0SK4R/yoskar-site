@@ -157,7 +157,8 @@ export const skills: Skill[] = [
 ];
 
 /** Option C pricing: every package includes the first year of hosting and small changes ("Care"). Prices in RD$. */
-export type Package = { id: 'starter' | 'business' | 'pro'; name: T; price: number; renew: number; items: Record<Lang, string[]> };
+/** included: how many add-ons of the client's choice come free with the package (the most expensive ones they pick). */
+export type Package = { id: 'starter' | 'business' | 'pro'; name: T; price: number; renew: number; included?: number; items: Record<Lang, string[]> };
 export const packages: Package[] = [
   {
     id: 'starter', name: { en: 'Starter', es: 'Inicial' }, price: 17999, renew: 6000,
@@ -174,10 +175,10 @@ export const packages: Package[] = [
     },
   },
   {
-    id: 'pro', name: { en: 'Pro', es: 'Pro' }, price: 34999, renew: 8000,
+    id: 'pro', name: { en: 'Pro', es: 'Pro' }, price: 34999, renew: 8000, included: 3,
     items: {
-      en: ['Everything in Business, plus:', 'Up to 8 pages', 'Two languages, translation included', '4 rounds of changes'],
-      es: ['Todo lo de Negocio, más:', 'Hasta 8 páginas', 'Dos idiomas, traducción incluida', '4 rondas de cambios'],
+      en: ['Everything in Business, plus:', 'Up to 8 pages', 'Two languages, translation included', '3 add-ons of your choice included', '4 rounds of changes'],
+      es: ['Todo lo de Negocio, más:', 'Hasta 8 páginas', 'Dos idiomas, traducción incluida', '3 extras a tu elección incluidos', '4 rondas de cambios'],
     },
   },
 ];

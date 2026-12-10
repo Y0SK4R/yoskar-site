@@ -29,7 +29,7 @@ export const ui = {
     pkgLegend: 'Package', addonsLegend: 'Add-ons (optional)', from: 'from', renewNote: 'From year two: {price} a year, optional.',
     total: 'Estimated total', totalNote: 'An estimate, not a final price. I confirm the final price in your quote. The domain is billed separately.',
     askQuote: 'Ask for a quote on WhatsApp', quoteMsg: 'Hi Yoskar, I would like a quote.', quotePkg: 'Package', quoteAddons: 'Add-ons', quoteTotal: 'Estimate',
-    included: 'Included',
+    included: 'Included', includedTag: 'Included', includedHint: 'Pro includes {n} add-ons of your choice: the most expensive ones you pick are free.', quoteIncluded: 'included',
   },
   es: {
     skip: 'Ir a mi trabajo',
@@ -58,7 +58,7 @@ export const ui = {
     pkgLegend: 'Paquete', addonsLegend: 'Extras (opcionales)', from: 'desde', renewNote: 'Desde el segundo año: {price} al año, opcional.',
     total: 'Total estimado', totalNote: 'Es un estimado, no un precio final. Te confirmo el precio final en tu cotización. El dominio se cobra aparte.',
     askQuote: 'Pedir cotización por WhatsApp', quoteMsg: 'Hola Yoskar, me gustaría una cotización.', quotePkg: 'Paquete', quoteAddons: 'Extras', quoteTotal: 'Estimado',
-    included: 'Incluye',
+    included: 'Incluye', includedTag: 'Incluido', includedHint: 'Pro incluye {n} extras a tu elección: los más caros que elijas son gratis.', quoteIncluded: 'incluido',
   },
 } satisfies Record<Lang, Record<string, string>>;
 
