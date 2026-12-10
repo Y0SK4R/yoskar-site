@@ -125,16 +125,19 @@ describe('pricing', () => {
   });
   it('has the seven add-ons with the exact Spanish labels and prices', () => {
     expect(addons.map((a) => [a.name.es, a.price, !!a.from])).toEqual([
-      ['Ayudar al cliente a elegir', 4000, false],
-      ['Ofrecer un cotizador interactivo', 5000, false],
-      ['Aceptar pagos en línea', 2250, false],
-      ['Captar suscriptores por correo', 1750, false],
-      ['Conectar mi web con otra herramienta', 3000, true],
-      ['Migrar mi contenido actual', 2250, false],
-      ['Medir clics y solicitudes', 2750, false],
+      ['Ayudar al cliente a elegir', 3999, false],
+      ['Ofrecer un cotizador interactivo', 4999, false],
+      ['Aceptar pagos en línea', 2249, false],
+      ['Captar suscriptores por correo', 1749, false],
+      ['Conectar mi web con otra herramienta', 2999, true],
+      ['Migrar mi contenido actual', 2249, false],
+      ['Medir clics y solicitudes', 2749, false],
     ]);
     for (const a of addons) { expect(a.name.en).not.toBe(a.name.es); expect(a.detail.en).not.toBe(a.detail.es); }
     expect(new Set(addons.map((a) => a.id)).size).toBe(addons.length);
+  });
+  it('every price ends in 9', () => {
+    for (const v of [...packages.map((p) => p.price), ...addons.map((a) => a.price)]) expect(v % 10).toBe(9);
   });
   it('formats RD$ prices', () => { expect(rd(18000)).toBe('RD$18,000'); expect(rd(2500)).toBe('RD$2,500'); });
   it('never lists the private minimum', () => {
